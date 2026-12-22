@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-th="dark">
+<html lang="ar" dir="rtl" data-th="dark" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07080c">
 <title>رشق سيزر</title>
@@ -247,7 +248,7 @@ function startData(u){
     if(S.profile?.prefs&&!prefsApplied){prefsApplied=true;const p=S.profile.prefs;if(p.theme)theme=p.theme;if(p.lang)lang=p.lang;localStorage.setItem("theme",theme);localStorage.setItem("lang",lang);applyLook()}
     if(isStaff()&&!adminOn){adminOn=true;listenAdmin()}
     if(first)R=[{n:"home"}];refresh()},permErr));
-  U.push(F.onSnapshot(F.collection(db,"services"),s=>{S.services=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},permErr));
+  U.push(F.onSnapshot(F.collection(db,"services"),s=>{S.err="";S.services=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},permErr));
   U.push(F.onSnapshot(F.doc(db,"config","app"),d=>{const c=d.exists()?d.data():{};S.cfg={...DEFAULT_CFG,...c,links:{...DEFAULT_CFG.links,...c.links},handles:{...DEFAULT_CFG.handles,...c.handles},rates:{...DEFAULT_CFG.rates,...c.rates},tiles:c.tiles||{}};refresh()},permErr));
   let firstO=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.where("uid","==",uid)),s=>{
@@ -262,7 +263,9 @@ function refresh(){
   if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$("#app").contains(a)){document.querySelectorAll("[data-bind=bal]").forEach(e=>e.textContent=money(S.profile?.balance));return}
   render();
 }
-F.onAuthStateChanged(auth,u=>{stopAll();S.user=u;S.err="";if(!u){R=[{n:"auth",p:{mode:"login"}}];render();return}startData(u);render()});
+F.onAuthStateChanged(auth,async u=>{stopAll();S.user=u;S.err="";if(!u){R=[{n:"auth",p:{mode:"login"}}];render();return}
+  if((u.email||"").toLowerCase()===OWNER){try{await u.reload();await u.getIdToken(true)}catch(e){}}
+  startData(u);render()});
 
 /* ============ الشاشات ============ */
 const head=(title,o={})=>`<div class="top">${o.back?`<button class="ib back" data-act="back">${ico("back")}</button>`:""}<h1>${esc(title)}</h1>${o.acts||""}</div>`;
