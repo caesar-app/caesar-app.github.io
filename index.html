@@ -319,6 +319,13 @@ SC.types=p=>{const list=S.services.filter(s=>s.section===p.sec&&s.group===p.g&&s
 SC.pkgs=p=>{const list=S.services.filter(s=>s.section===p.sec&&s.group===p.g&&(p.t===undefined||(s.type||"-")===p.t)&&s.active).sort((a,b)=>(a.order||0)-(b.order||0));
   return `${head(p.t&&p.t!=="-"?p.t:(PLATS.find(x=>x.id===p.g)?.[lang]||p.g),{back:1})}${list.length?`<div class="list">${list.map(s=>`<button class="card row" data-act="pkg" data-id="${s.id}"><span class="grow"><b>${esc(svcName(s))}</b>${s.desc?`<br><small>${esc(s.desc)}</small>`:""}<div class="chips" style="justify-content:flex-start;margin-top:4px">${s.guarantee?`<span class="chip">🛡 ${esc(s.guarantee)}</span>`:""}${s.duration?`<span class="chip">⏱ ${esc(s.duration)}</span>`:""}${isQty(s)?`<span class="chip">${L("الكمية","Qty")} ${s.min} - ${s.max}</span>`:""}</div></span><span class="price">${priceLabel(s)}</span></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد باقات","No packages")}</div>`}`};
 SC.order=p=>{const s=S.services.find(x=>x.id===p.id);if(!s)return head("",{back:1})+`<div class="empty">${L("الخدمة غير متوفرة","Service unavailable")}</div>`;
+  if(s.section==="games"||s.section==="apps"){const tk=/تيك|tiktok/i.test((s.name||"")+" "+(s.nameEn||"")+" "+(s.group||"")+" "+(s.type||""));
+    return `${head(L("تفاصيل الطلب","Order details"),{back:1})}<div class="card"><b style="font-size:17px">${esc(svcName(s))}</b>${s.desc?`<p class="muted">${esc(s.desc)}</p>`:""}<hr>
+    <div class="kv"><span>${L("السعر","Price")}</span><b class="price">${priceLabel(s)}</b></div>
+    ${s.guarantee?`<div class="kv"><span>${L("الضمان","Guarantee")}</span><b>${esc(s.guarantee)}</b></div>`:""}${s.duration?`<div class="kv"><span>${L("المدة","Duration")}</span><b>${esc(s.duration)}</b></div>`:""}</div>
+    <div class="notice" style="margin-top:12px">📌 ${L("هذه الخدمة تُنفَّذ يدوياً ولا تُطلب مباشرة من التطبيق. راسل المطور على بوت التواصل أو على اليوزر، وسيتم خصم المبلغ من رصيدك عند الموافقة على طلبك، ثم يتم الشحن المباشر سواء على تيليجرام أو شدات ببجي أو غيرها.","This service is done manually and cannot be ordered directly in the app. Message the developer on the contact bot or username. The amount is deducted from your balance once your order is approved, then it is topped up directly (Telegram, PUBG UC, etc.).")}</div>
+    ${tk?`<div class="notice bad" style="margin-top:12px">⚠️ ${L("مهم: شحن عملات تيك توك يتطلب تسجيل مطور البرنامج في حسابك مؤقتاً لشحن العملات، ويمكنك إخراجه من حسابك عند إتمام المهمة.","Important: TikTok coins top-up requires the developer to be logged into your account temporarily. You can log him out once the job is done.")}</div>`:""}
+    <button class="btn" data-act="manualok" data-id="${s.id}" style="margin-top:12px">${L("موافق، متابعة","Agree and continue")}</button>`}
   const bal=S.profile?.balance||0,sc=SECS[s.section],q=isQty(s),start=q?(s.min||1):0,price0=priceFor(s,start),low0=bal<price0;
   const chips=q?[1,2,5,10,50].map(m=>s.min*m).filter(v=>v<=s.max):[];
   return `${head(L("تأكيد الطلب","Confirm order"),{back:1})}<div class="card"><b style="font-size:17px">${esc(svcName(s))}</b>${s.desc?`<p class="muted">${esc(s.desc)}</p>`:""}<hr>
@@ -484,6 +491,13 @@ const ACT={
       toast(L("تم إنشاء الحساب","Account created"),"ok");
     }catch(e){toast(errMsg(e),"bad")}},
   /* --- الطلب --- */
+  manualok:d=>{const s=S.services.find(x=>x.id===d.id);if(!s)return;
+    modal(`<h3>🤝 ${L("شكراً لك لثقتك بنا","Thank you for trusting us")}</h3>
+    <p class="muted" style="margin:8px 0 14px">${L("أرسل لنا رسالة مع صورة هذا الطلب وسيتم الرد عليك بأقرب وقت.","Send us a message with a screenshot of this order and we will reply as soon as possible.")}</p>
+    <div class="card" style="margin-bottom:12px"><b>${esc(svcName(s))}</b><br><span class="price">${priceLabel(s)}</span></div>
+    <div class="list"><button class="btn" data-act="link" data-k="dev">${ico("ext")} ${L("حسابي على تيليجرام","My Telegram")} ${esc(cfg().handles.dev)}</button>
+    <button class="btn sec" data-act="link" data-k="bot">${ico("ext")} ${L("بوت التواصل مع المطور","Developer contact bot")}</button>
+    <button class="btn sec" data-act="close">${L("إغلاق","Close")}</button></div>`)},
   place:async(d,el)=>{const s=S.services.find(x=>x.id===d.id);if(!s)return;const inp=val("f_input");
     let qty=null,price=s.price;
     if(isQty(s)){qty=parseInt(val("f_qty"));if(!Number.isInteger(qty)||qty<s.min||qty>s.max)return toast(L("الكمية خارج الحد المسموح","Quantity out of range"),"bad");price=priceFor(s,qty)}
