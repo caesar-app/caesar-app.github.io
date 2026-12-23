@@ -241,6 +241,9 @@ function errMsg(e){const c=e?.code||"";
   "auth/network-request-failed":["لا يوجد اتصال بالإنترنت","No internet connection"],"permission-denied":["لا تملك صلاحية لهذا الإجراء (تأكد من قواعد Firestore)","Permission denied (check Firestore rules)"]};
   const x=m[c];return x?L(x[0],x[1]):(e?.message||String(e))}
 const svcName=s=>lang==="en"&&s.name_en?s.name_en:s.name;
+const isQty=s=>s.mode==="qty";
+const priceLabel=s=>isQty(s)?`$${money(s.price)} ${L("لكل","per")} ${s.unit}`:`$${money(s.price)}`;
+const priceFor=(s,q)=>isQty(s)?Math.max(1,Math.floor((s.price*q+s.unit-1)/s.unit)):s.price;
 
 /* ============ مستمعات البيانات ============ */
 function stopAll(){U.forEach(f=>{try{f()}catch(e){}});U=[];adminOn=false;prefsApplied=false;S.ready=false;S.profile=null;S.orders=[];S.allOrders=[]}
@@ -314,19 +317,25 @@ SC.types=p=>{const list=S.services.filter(s=>s.section===p.sec&&s.group===p.g&&s
   const pl=PLATS.find(x=>x.id===p.g);
   return `${head(pl?L(pl.ar,pl.en):p.g,{back:1})}${m.size?`<div class="list">${[...m].map(([t,n])=>`<button class="card row" data-act="type" data-sec="${p.sec}" data-g="${esc(p.g)}" data-t="${esc(t)}"><span class="grow"><b>${esc(t)}</b><br><small>${n} ${L("باقة","packages")}</small></span><span class="muted">${ico("back")}</span></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد خدمات بعد","No services yet")}</div>`}`};
 SC.pkgs=p=>{const list=S.services.filter(s=>s.section===p.sec&&s.group===p.g&&(p.t===undefined||(s.type||"-")===p.t)&&s.active).sort((a,b)=>(a.order||0)-(b.order||0));
-  return `${head(p.t&&p.t!=="-"?p.t:(PLATS.find(x=>x.id===p.g)?.[lang]||p.g),{back:1})}${list.length?`<div class="list">${list.map(s=>`<button class="card row" data-act="pkg" data-id="${s.id}"><span class="grow"><b>${esc(svcName(s))}</b>${s.desc?`<br><small>${esc(s.desc)}</small>`:""}<div class="chips" style="justify-content:flex-start;margin-top:4px">${s.guarantee?`<span class="chip">🛡 ${esc(s.guarantee)}</span>`:""}${s.duration?`<span class="chip">⏱ ${esc(s.duration)}</span>`:""}</div></span><span class="price">$${money(s.price)}</span></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد باقات","No packages")}</div>`}`};
+  return `${head(p.t&&p.t!=="-"?p.t:(PLATS.find(x=>x.id===p.g)?.[lang]||p.g),{back:1})}${list.length?`<div class="list">${list.map(s=>`<button class="card row" data-act="pkg" data-id="${s.id}"><span class="grow"><b>${esc(svcName(s))}</b>${s.desc?`<br><small>${esc(s.desc)}</small>`:""}<div class="chips" style="justify-content:flex-start;margin-top:4px">${s.guarantee?`<span class="chip">🛡 ${esc(s.guarantee)}</span>`:""}${s.duration?`<span class="chip">⏱ ${esc(s.duration)}</span>`:""}${isQty(s)?`<span class="chip">${L("الكمية","Qty")} ${s.min} - ${s.max}</span>`:""}</div></span><span class="price">${priceLabel(s)}</span></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد باقات","No packages")}</div>`}`};
 SC.order=p=>{const s=S.services.find(x=>x.id===p.id);if(!s)return head("",{back:1})+`<div class="empty">${L("الخدمة غير متوفرة","Service unavailable")}</div>`;
-  const bal=S.profile?.balance||0,ok=bal>=s.price,sc=SECS[s.section];
+  const bal=S.profile?.balance||0,sc=SECS[s.section],q=isQty(s),start=q?(s.min||1):0,price0=priceFor(s,start),low0=bal<price0;
+  const chips=q?[1,2,5,10,50].map(m=>s.min*m).filter(v=>v<=s.max):[];
   return `${head(L("تأكيد الطلب","Confirm order"),{back:1})}<div class="card"><b style="font-size:17px">${esc(svcName(s))}</b>${s.desc?`<p class="muted">${esc(s.desc)}</p>`:""}<hr>
-  <div class="kv"><span>${L("السعر","Price")}</span><b class="price">$${money(s.price)}</b></div>
+  <div class="kv"><span>${L("السعر","Price")}</span><b class="price">${priceLabel(s)}</b></div>
+  ${q?`<div class="kv"><span>${L("الكمية المسموحة","Allowed quantity")}</span><b>${s.min} - ${s.max}</b></div>`:""}
   ${s.guarantee?`<div class="kv"><span>${L("الضمان","Guarantee")}</span><b>${esc(s.guarantee)}</b></div>`:""}${s.duration?`<div class="kv"><span>${L("المدة","Duration")}</span><b>${esc(s.duration)}</b></div>`:""}
   <div class="kv"><span>${L("رصيدك","Your balance")}</span><b>$<span data-bind="bal">${money(bal)}</span></b></div></div>
+  ${q?`<div class="field" style="margin-top:14px"><label>${L("الكمية المطلوبة","Quantity")}</label><input id="f_qty" type="number" inputmode="numeric" min="${s.min}" max="${s.max}" value="${start}" data-in="qty">
+  <div class="seg" style="margin-top:8px">${chips.map(v=>`<button data-act="qtychip" data-v="${v}">${v}</button>`).join("")}</div></div>
+  <div class="card" style="text-align:center"><div class="muted">${L("إجمالي السعر","Total price")}</div><div style="font-size:30px;font-weight:800;color:var(--accent)" id="qtyPrice">$${money(price0)}</div><small id="qtyNote" class="muted"></small></div>`:""}
   ${s.needInput!==false?`<div class="field" style="margin-top:14px"><label>${L(sc.inp[0],sc.inp[1])}</label><input id="f_input" dir="ltr" autocapitalize="none" autocomplete="off"></div>`:""}
-  ${ok?`<button class="btn" data-act="place" data-id="${s.id}" style="margin-top:8px">${L("تأكيد الطلب","Place order")} · $${money(s.price)}</button>`:`<div class="notice bad">${L("رصيدك غير كافٍ لهذا الطلب","Your balance is not enough")}</div><button class="btn" data-act="tab" data-n="topup">${L("شحن الرصيد","Top up balance")}</button>`}`};
+  <button class="btn" id="placeBtn" data-act="place" data-id="${s.id}" style="margin-top:12px" ${low0?"disabled":""}>${L("تأكيد الطلب","Place order")} · $<span id="btnPrice">${money(price0)}</span></button>
+  <div id="lowBal" class="notice bad" style="margin-top:12px" ${low0?"":"hidden"}>${L("رصيدك غير كافٍ لهذا الطلب","Your balance is not enough")}<button class="btn" style="margin-top:8px" data-act="tab" data-n="topup">${L("شحن الرصيد","Top up balance")}</button></div>`};
 
 SC.orders=()=>{const f=S.filter,list=S.orders.filter(o=>f==="all"||o.status===f);
   return `${head(L("طلباتي","My orders"))}${warn()}<div class="tabs">${["all",...Object.keys(STAT)].map(k=>`<button class="${f===k?"on":""}" data-act="ofilter" data-k="${k}">${k==="all"?L("الكل","All"):L(STAT[k][0],STAT[k][1])}</button>`).join("")}</div>
-  ${list.length?`<div class="list">${list.map(o=>`<div class="card"><div class="row"><div class="grow"><b>${esc(o.serviceName)}</b><br><small>#${esc(o.id)} · ${fmtDate(o.createdAt)}</small></div>${pill(o.status)}</div>
+  ${list.length?`<div class="list">${list.map(o=>`<div class="card"><div class="row"><div class="grow"><b>${esc(o.serviceName)}</b>${o.qty?` <span class="chip">× ${o.qty}</span>`:""}<br><small>#${esc(o.id)} · ${fmtDate(o.createdAt)}</small></div>${pill(o.status)}</div>
   ${o.input?`<div class="code" style="margin-top:8px">${esc(o.input)}</div>`:""}<div class="kv" style="margin-top:6px;border:0"><span class="muted">${o.status==="rejected"||o.status==="cancelled"?L("تم إرجاع المبلغ لرصيدك","Refunded to your balance"):o.status==="pending"?L("المدة التقديرية 4 إلى 8 ساعات","Estimated 4 to 8 hours"):""}</span><b class="price">$${money(o.price)}</b></div></div>`).join("")}</div>`:`<div class="empty">${ico("receipt")}${L("لا توجد طلبات","No orders")}</div>`}`};
 
 SC.topup=()=>{const c=cfg(),r=c.rates;
@@ -378,12 +387,12 @@ SC.admin=()=>{const own=isOwner(),tabs=[["orders",L("الطلبات","Orders")]]
 const A={};
 A.orders=()=>{const f=S.aFilter,list=S.allOrders.filter(o=>f==="all"||o.status===f);
   return `<div class="tabs">${["pending","processing","completed","rejected","all"].map(k=>`<button class="${f===k?"on":""}" data-act="afilter" data-k="${k}">${k==="all"?L("الكل","All"):L(STAT[k][0],STAT[k][1])}${k!=="all"?` (${S.allOrders.filter(o=>o.status===k).length})`:""}</button>`).join("")}</div>
-  ${list.length?`<div class="list">${list.map(o=>`<div class="card"><div class="row"><div class="grow"><b>${esc(o.serviceName)}</b><br><small>#${esc(o.id)} · @${esc(o.username)} · ${fmtDate(o.createdAt)}</small></div>${pill(o.status)}</div>
+  ${list.length?`<div class="list">${list.map(o=>`<div class="card"><div class="row"><div class="grow"><b>${esc(o.serviceName)}</b>${o.qty?` <span class="chip">× ${o.qty}</span>`:""}<br><small>#${esc(o.id)} · @${esc(o.username)} · ${fmtDate(o.createdAt)}</small></div>${pill(o.status)}</div>
   ${o.input?`<div class="code" style="margin:8px 0">${esc(o.input)}</div>`:""}<div class="row" style="margin-top:6px"><b class="price">$${money(o.price)}</b>${o.handledByName?`<small class="muted">${L("نفّذه","By")}: ${esc(o.handledByName)}</small>`:""}</div>
   ${o.status==="pending"||o.status==="processing"?`<div class="seg" style="margin-top:10px">${can("complete")?`${o.status==="pending"?`<button data-act="ost" data-id="${o.id}" data-s="processing">${L("قيد التنفيذ","Processing")}</button>`:""}<button data-act="ost" data-id="${o.id}" data-s="completed" style="color:var(--ok)">${L("اكتمل الطلب","Complete")}</button>`:""}${can("reject")?`<button data-act="ost" data-id="${o.id}" data-s="rejected" style="color:var(--bad)">${L("رفض","Reject")}</button>`:""}</div>`:""}</div>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد طلبات","No orders")}</div>`}`};
 A.services=()=>{const secs=Object.keys(SECS);
   return `<div class="list"><button class="btn" data-act="svcform">${ico("plus")} ${L("إضافة خدمة / باقة","Add service / package")}</button>${S.services.length?"":`<button class="btn sec" data-act="seed">${L("إضافة خدمات تجريبية جاهزة","Add sample services")}</button>`}
-  ${secs.map(sec=>{const l=S.services.filter(s=>s.section===sec).sort((a,b)=>(a.group+a.type).localeCompare(b.group+b.type));return l.length?`<div class="sec-t" style="margin-top:10px">${L(SECS[sec].ar,SECS[sec].en)}</div>${l.map(s=>`<div class="card row"><span class="grow" style="opacity:${s.active?1:.5}"><b>${esc(s.name)}</b><br><small>${esc(PLATS.find(p=>p.id===s.group)?.[lang]||s.group)}${s.type?" · "+esc(s.type):""} · $${money(s.price)}${s.active?"":" · "+L("متوقف","off")}</small></span>
+  ${secs.map(sec=>{const l=S.services.filter(s=>s.section===sec).sort((a,b)=>(a.group+a.type).localeCompare(b.group+b.type));return l.length?`<div class="sec-t" style="margin-top:10px">${L(SECS[sec].ar,SECS[sec].en)}</div>${l.map(s=>`<div class="card row"><span class="grow" style="opacity:${s.active?1:.5}"><b>${esc(s.name)}</b><br><small>${esc(PLATS.find(p=>p.id===s.group)?.[lang]||s.group)}${s.type?" · "+esc(s.type):""} · ${priceLabel(s)}${s.active?"":" · "+L("متوقف","off")}</small></span>
   <button class="ib" data-act="svctoggle" data-id="${s.id}">${ico(s.active?"check":"x")}</button><button class="ib" data-act="svcform" data-id="${s.id}">${ico("edit")}</button><button class="ib" data-act="svcdel" data-id="${s.id}" style="color:var(--bad)">${ico("trash")}</button></div>`).join("")}`:""}).join("")}</div>`};
 A.users=()=>{if(!S.users){loadUsers();return `<div class="empty">…</div>`}
   const q=(S.uq||"").toLowerCase(),l=S.users.filter(u=>!q||(u.username||"").includes(q)||(u.email||"").toLowerCase().includes(q)).slice(0,40);
@@ -411,7 +420,13 @@ function render(){
   $("#app").innerHTML=!S.user?SC.auth(r.p||{mode:"login"}):!S.ready?`<div class="empty" style="padding-top:35vh">…</div>`:!S.profile?`<div class="empty" style="padding-top:25vh"><p>${L("لم يتم العثور على ملف حسابك.","Your profile was not found.")}</p><br><button class="btn" data-act="logout">${L("تسجيل الخروج","Log out")}</button></div>`:f(r.p||{})+(TABS.includes(r.n)?navBar():"");
   applyLook();after(r.n);
 }
+function updateQty(){const s=S.services.find(x=>x.id===top().p?.id);if(!s||!isQty(s))return;const inp=$("#f_qty");if(!inp)return;
+  const q=parseInt(inp.value),ok=Number.isInteger(q)&&q>=s.min&&q<=s.max,price=ok?priceFor(s,q):0;
+  $("#qtyPrice").textContent="$"+money(price);$("#btnPrice").textContent=money(price);
+  $("#qtyNote").textContent=ok?"":L(`الكمية يجب أن تكون بين ${s.min} و ${s.max}`,`Quantity must be between ${s.min} and ${s.max}`);
+  const low=ok&&(S.profile?.balance||0)<price;$("#lowBal").hidden=!low;$("#placeBtn").disabled=!ok||low}
 async function after(n){
+  if(n==="order")updateQty();
   if(n==="topup"&&S.user){try{const s=await F.getDocs(F.query(F.collection(db,"transactions"),F.where("uid","==",S.user.uid)));const l=s.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)),b=$("#txBox");
     if(b&&top().n==="topup")b.innerHTML=l.length?l.map(t=>`<div class="card row"><span class="grow"><b>${t.amount>0?"+":""}${money(t.amount)}$</b><br><small>${esc(t.note||"")} · ${fmtDate(t.createdAt)}</small></span></div>`).join(""):`<div class="muted">${L("لا توجد عمليات بعد","No transactions yet")}</div>`}catch(e){}}
   if(n==="rank"||n==="profile")loadRank(n);
@@ -470,13 +485,15 @@ const ACT={
     }catch(e){toast(errMsg(e),"bad")}},
   /* --- الطلب --- */
   place:async(d,el)=>{const s=S.services.find(x=>x.id===d.id);if(!s)return;const inp=val("f_input");
+    let qty=null,price=s.price;
+    if(isQty(s)){qty=parseInt(val("f_qty"));if(!Number.isInteger(qty)||qty<s.min||qty>s.max)return toast(L("الكمية خارج الحد المسموح","Quantity out of range"),"bad");price=priceFor(s,qty)}
     if(s.needInput!==false&&s.section!=="numbers"&&s.section!=="apps"&&!inp)return toast(L("أدخل المعلومات المطلوبة","Enter the required info"),"bad");
-    if((S.profile.balance||0)<s.price)return toast(L("رصيدك غير كافٍ","Not enough balance"),"bad");
+    if((S.profile.balance||0)<price)return toast(L("رصيدك غير كافٍ","Not enough balance"),"bad");
     el.disabled=true;
     const oid="RC"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
     try{const b=F.writeBatch(db);
-      b.set(F.doc(db,"orders",oid),{uid:S.user.uid,username:S.profile.username,serviceId:s.id,serviceName:svcName(s),group:s.group||"",price:s.price,input:inp,status:"pending",createdAt:F.serverTimestamp()});
-      b.update(F.doc(db,"users",S.user.uid),{balance:S.profile.balance-s.price,lastOrderId:oid});await b.commit();
+      b.set(F.doc(db,"orders",oid),{uid:S.user.uid,username:S.profile.username,serviceId:s.id,serviceName:svcName(s),group:s.group||"",price,...(qty!==null?{qty}:{}),input:inp,status:"pending",createdAt:F.serverTimestamp()});
+      b.update(F.doc(db,"users",S.user.uid),{balance:S.profile.balance-price,lastOrderId:oid});await b.commit();
       R=[{n:"orders"}];render();
       modal(`<h3>✅ ${L("تم إنشاء الطلب","Order created")}</h3><p>${L("رقم الطلب","Order no.")}: <b dir="ltr">#${oid}</b></p><p class="muted" style="margin:8px 0 14px">${L("مدة الانتظار التقديرية من 4 إلى 8 ساعات، وسيصلك إشعار عند الانتهاء.","Estimated wait is 4 to 8 hours. You will be notified when it is done.")}</p><button class="btn" data-act="close">${L("حسناً","OK")}</button>`);
     }catch(e){el.disabled=false;toast(errMsg(e),"bad")}},
@@ -489,16 +506,18 @@ const ACT={
       if(st==="completed")b.update(F.doc(db,"publicProfiles",o.uid),{completedCount:F.increment(1)});
       await b.commit();toast(L("تم التحديث","Updated"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   /* --- الخدمات --- */
-  svcform:d=>svcForm(d.id?S.services.find(x=>x.id===d.id):{section:"rashq",group:"instagram",active:true,needInput:true,order:0}),
+  svcform:d=>svcForm(d.id?S.services.find(x=>x.id===d.id):{section:"rashq",group:"instagram",active:true,needInput:true,order:0,mode:"qty",unit:1000,min:100,max:100000}),
   svcsec:()=>svcForm(readSvc()),
   svcsave:async()=>{const v=readSvc();if(!v.name||!v.group||!(v.price>0))return toast(L("أكمل الاسم والمجموعة والسعر","Fill name, group and price"),"bad");
-    const id=v.id,data={section:v.section,group:v.group,type:v.type||"",name:v.name,name_en:v.name_en||"",price:v.price,desc:v.desc||"",guarantee:v.guarantee||"",duration:v.duration||"",order:v.order||0,active:!!v.active,needInput:!!v.needInput};
+    const q=v.mode==="qty";if(q&&!(v.unit>0&&v.min>=1&&v.max>=v.min))return toast(L("تحقق من الوحدة والحد الأدنى والأعلى","Check unit, min and max"),"bad");
+    const id=v.id,data={mode:v.mode,unit:q?v.unit:1,min:q?v.min:1,max:q?v.max:1,section:v.section,group:v.group,type:v.type||"",name:v.name,name_en:v.name_en||"",price:v.price,desc:v.desc||"",guarantee:v.guarantee||"",duration:v.duration||"",order:v.order||0,active:!!v.active,needInput:!!v.needInput};
     try{await F.setDoc(id?F.doc(db,"services",id):F.doc(F.collection(db,"services")),data);closeModal();toast(L("تم الحفظ","Saved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
+  qtychip:d=>{$("#f_qty").value=d.v;updateQty()},
   svctoggle:async d=>{const s=S.services.find(x=>x.id===d.id);try{await F.updateDoc(F.doc(db,"services",d.id),{active:!s.active})}catch(e){toast(errMsg(e),"bad")}},
   svcdel:async d=>{if(!(await ask(L("حذف هذه الخدمة؟","Delete this service?"))))return;try{await F.deleteDoc(F.doc(db,"services",d.id))}catch(e){toast(errMsg(e),"bad")}},
-  seed:async()=>{try{const b=F.writeBatch(db),add=(section,group,type,name,price,desc,guarantee,duration)=>b.set(F.doc(F.collection(db,"services")),{section,group,type,name,name_en:"",price:Math.round(price*100),desc:desc||"مثال: عدّل السعر والوصف من لوحة المطور",guarantee:guarantee||"",duration:duration||"",order:0,active:true,needInput:section!=="numbers"});
-    const R1=[["instagram","متابعين","1000 متابع",100],["instagram","لايكات","1000 لايك",50],["tiktok","متابعين","1000 متابع",120],["tiktok","مشاهدات","10000 مشاهدة",40],["youtube","مشاهدات","1000 مشاهدة",300],["telegram","أعضاء","1000 عضو",150]];
-    R1.forEach(r=>add("rashq",r[0],r[1],r[2],r[3]/100,"","ضمان 30 يوم","خلال 24 ساعة"));
+  seed:async()=>{try{const b=F.writeBatch(db),add=(section,group,type,name,price,desc,guarantee,duration,q)=>b.set(F.doc(F.collection(db,"services")),{section,group,type,name,name_en:"",price:Math.round(price*100),desc:desc||"مثال: عدّل السعر والوصف من لوحة المطور",guarantee:guarantee||"",duration:duration||"",order:0,active:true,needInput:section!=="numbers",mode:q?"qty":"fixed",unit:q?q[0]:1,min:q?q[1]:1,max:q?q[2]:1});
+    const R1=[["instagram","متابعين","متابعين إنستغرام",100],["instagram","لايكات","لايكات إنستغرام",50],["tiktok","متابعين","متابعين تيك توك",120],["tiktok","مشاهدات","مشاهدات تيك توك",10],["youtube","مشاهدات","مشاهدات يوتيوب",300],["telegram","أعضاء","أعضاء قناة تيليجرام",150]];
+    R1.forEach(r=>add("rashq",r[0],r[1],r[2],r[3]/100,"السعر لكل 1000. عدّله من لوحة المطور","ضمان 30 يوم","خلال 24 ساعة",[1000,100,100000]));
     add("tamweel","instagram","ترويج","ترويج حساب - باقة 1",2);add("tamweel","tiktok","ترويج","ترويج حساب - باقة 1",2);
     add("games","PUBG Mobile","","60 UC",1.1);add("games","PUBG Mobile","","325 UC",5.5);add("games","Free Fire","","100 جوهرة",1.1);
     add("apps","Netflix","","اشتراك شهر",4);add("apps","تيك توك","","70 عملة",1);add("apps","نجوم تيليجرام","","50 نجمة",1.2);
@@ -522,14 +541,16 @@ const ACT={
       links:{...c.links,dev:val("s_dev"),bot:val("s_bot"),store:val("s_store"),ig:val("s_ig"),tt:val("s_tt")},handles:{dev:val("s_devh"),bot:val("s_both"),ig:val("s_igh"),tt:val("s_tth")},tiles};
     try{await F.setDoc(F.doc(db,"config","app"),data);toast(L("تم حفظ الإعدادات","Settings saved"),"ok")}catch(e){toast(errMsg(e),"bad")}}
 };
-function readSvc(){const g=id=>$("#"+id);const sec=g("v_sec")?.value||"rashq";return{id:g("v_id")?.value||"",section:sec,group:(g("v_group")?.value||"").trim(),type:(g("v_type")?.value||"").trim(),name:val("v_name"),name_en:val("v_name_en"),price:toCents(val("v_price")),desc:val("v_desc"),guarantee:val("v_gar"),duration:val("v_dur"),order:parseInt(val("v_ord"))||0,active:g("v_act")?.checked??true,needInput:g("v_inp")?.checked??true}}
+function readSvc(){const g=id=>$("#"+id);const sec=g("v_sec")?.value||"rashq";return{id:g("v_id")?.value||"",section:sec,group:(g("v_group")?.value||"").trim(),type:(g("v_type")?.value||"").trim(),name:val("v_name"),name_en:val("v_name_en"),price:toCents(val("v_price")),desc:val("v_desc"),guarantee:val("v_gar"),duration:val("v_dur"),order:parseInt(val("v_ord"))||0,active:g("v_act")?.checked??true,needInput:g("v_inp")?.checked??true,mode:g("v_mode")?.value||"fixed",unit:parseInt(val("v_unit"))||1000,min:parseInt(val("v_min"))||1,max:parseInt(val("v_max"))||10000}}
 function svcForm(s){const plat=s.section==="rashq"||s.section==="tamweel",groups=[...new Set(S.services.filter(x=>x.section===s.section).map(x=>x.group))],types=[...new Set(S.services.map(x=>x.type).filter(Boolean))];
   const f=(id,l,v,x="")=>`<div class="field"><label>${l}</label><input id="${id}" value="${esc(v??"")}" ${x}></div>`;
   modal(`<h3>${s.id?L("تعديل الخدمة","Edit service"):L("إضافة خدمة","Add service")}</h3><input type="hidden" id="v_id" value="${esc(s.id||"")}">
   <div class="field"><label>${L("القسم","Section")}</label><select id="v_sec" data-in="svcsec">${Object.keys(SECS).map(k=>`<option value="${k}" ${s.section===k?"selected":""}>${L(SECS[k].ar,SECS[k].en)}</option>`).join("")}</select></div>
   ${plat?`<div class="field"><label>${L("المنصة","Platform")}</label><select id="v_group">${PLATS.map(p=>`<option value="${p.id}" ${s.group===p.id?"selected":""}>${p.ar}</option>`).join("")}</select></div>${f("v_type",L("نوع الخدمة (متابعين، لايكات...)","Service type"),s.type,'list="dl_t"')}<datalist id="dl_t">${types.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`
   :`${f("v_group",L("المجموعة (اسم اللعبة / البرنامج / المنصة)","Group (game / app / platform)"),s.group,'list="dl_g"')}<datalist id="dl_g">${groups.map(t=>`<option value="${esc(t)}">`).join("")}</datalist><input type="hidden" id="v_type" value="">`}
-  ${f("v_name",L("اسم الباقة","Package name"),s.name)}${f("v_name_en",L("الاسم بالإنجليزية (اختياري)","English name (optional)"),s.name_en,'dir="ltr"')}${f("v_price",L("السعر بالدولار","Price in $"),s.price?money(s.price):"",'type="number" step="0.01" inputmode="decimal"')}
+  ${f("v_name",L("اسم الباقة","Package name"),s.name)}${f("v_name_en",L("الاسم بالإنجليزية (اختياري)","English name (optional)"),s.name_en,'dir="ltr"')}<div class="field"><label>${L("نوع التسعير","Pricing")}</label><select id="v_mode" data-in="svcsec"><option value="qty" ${s.mode==="qty"?"selected":""}>${L("حسب الكمية (المستخدم يختار العدد)","By quantity (user picks amount)")}</option><option value="fixed" ${s.mode!=="qty"?"selected":""}>${L("باقة بسعر ثابت","Fixed-price package")}</option></select></div>
+  ${f("v_price",s.mode==="qty"?L("السعر بالدولار لكل وحدة (مثال: 1 لكل 1000)","Price in $ per unit (e.g. 1 per 1000)"):L("سعر الباقة بالدولار","Package price in $"),s.price?money(s.price):"",'type="number" step="0.01" inputmode="decimal"')}
+  ${s.mode==="qty"?`${f("v_unit",L("الوحدة (مثال: 1000)","Unit (e.g. 1000)"),s.unit||1000,'type="number"')}${f("v_min",L("أقل كمية","Min quantity"),s.min||100,'type="number"')}${f("v_max",L("أعلى كمية","Max quantity"),s.max||100000,'type="number"')}`:""}
   ${f("v_desc",L("الوصف","Description"),s.desc)}${f("v_gar",L("الضمان","Guarantee"),s.guarantee)}${f("v_dur",L("المدة","Duration"),s.duration)}${f("v_ord",L("الترتيب","Order"),s.order||0,'type="number"')}
   <label class="chk"><input type="checkbox" id="v_inp" ${s.needInput!==false?"checked":""}> ${L("يطلب من المستخدم رابط/معلومات","Ask the user for a link / info")}</label><label class="chk"><input type="checkbox" id="v_act" ${s.active!==false?"checked":""}> ${L("مفعّلة","Active")}</label>
   <button class="btn" data-act="svcsave">${L("حفظ","Save")}</button>`)}
@@ -542,6 +563,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("input",e=>{const t=e.target.dataset?.in;if(!t)return;
   if(t==="calc"){$("#calcOut").textContent="$"+((parseFloat(e.target.value)||0)/(cfg().rates.asia||1600)).toFixed(2)}
   if(t==="uq"){S.uq=e.target.value;const sel=e.target.selectionStart;const body=$("#aBody");if(body){body.innerHTML=A.users();const i=$("#f_uq");i.focus();i.setSelectionRange(sel,sel)}}
+  if(t==="qty")updateQty();
   if(t==="svcsec")ACT.svcsec();
 });
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&top().n==="auth"&&e.target.tagName==="INPUT"){const b=document.querySelector(".auth .btn");b?.click()}});
