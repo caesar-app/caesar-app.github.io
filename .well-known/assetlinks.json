@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.caesar_app.twa",
+        "sha256_cert_fingerprints": ["BC:94:92:EB:F0:EB:2B:E3:BE:D1:9C:C2:C4:38:22:5C:D7:14:10:59:6A:A9:74:46:43:DB:7C:A8:87:5E:B4:CB"]
+      }
+    }]
