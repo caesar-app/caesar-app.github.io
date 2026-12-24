@@ -1,8 +1,8 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.caesar_app.twa",
-        "sha256_cert_fingerprints": ["BC:94:92:EB:F0:EB:2B:E3:BE:D1:9C:C2:C4:38:22:5C:D7:14:10:59:6A:A9:74:46:43:DB:7C:A8:87:5E:B4:CB"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.caesar_app.twa",
+    "sha256_cert_fingerprints": ["01:D7:2D:F4:FA:FB:DA:1F:C9:E3:8B:E9:B9:AB:B7:BC:72:F6:AC:B0:BD:59:A6:B5:01:26:2C:94:47:CE:D7:57"]
+  }
+}]
