@@ -117,6 +117,17 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
 .code{direction:ltr;text-align:left;word-break:break-all;font-size:12.5px;background:var(--field);padding:8px 10px;border-radius:10px}
 hr{border:0;height:1px;background:var(--line);margin:14px 0}
 @media (max-width:360px){.grid{gap:8px}.tile{font-size:12.5px;min-height:116px}}
+.tile .tic.emo{font-size:38px;line-height:1}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pimg{width:46px;height:46px;border-radius:50%;object-fit:cover;margin:4px auto;display:block}
+.chat{display:flex;flex-direction:column;gap:8px;padding-bottom:10px}
+.bub{max-width:84%;padding:9px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);white-space:pre-wrap;word-break:break-word}
+.bub.me{align-self:flex-start;background:color-mix(in srgb,var(--accent) 18%,var(--card));border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+.bub.them{align-self:flex-end}
+.bub small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px}
+.chatin{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;padding:8px 0;background:var(--bg)}
+.chatin textarea{flex:1;min-height:48px}
+.chatin .btn{width:auto;flex:none;padding:12px 18px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -138,7 +149,7 @@ const OWNER = "mrtzaalmalke2005@gmail.com";
 const DEFAULT_CFG = {
   links:{dev:"https://t.me/xxxq_pxxx",bot:"https://t.me/dqdp_bot",store:"https://t.me/pppx_xqqq",ig:"https://instagram.com/cp9.l",tt:"https://tiktok.com/@a_s.s"},
   handles:{dev:"@xxxq_pxxx",bot:"@dqdp_bot",ig:"@cp9.l",tt:"@a_s.s"},
-  rates:{asia:1600,master:1}, referralReward:5, notice:"", tiles:{}
+  rates:{asia:1600,master:1}, referralReward:5, notice:"", tiles:{}, customTiles:[], customPlats:[], hiddenPlats:[]
 };
 
 /* ============ تحميل Firebase ============ */
@@ -168,12 +179,15 @@ const PLATS=[
   {id:"youtube",ar:"يوتيوب",en:"YouTube",e:"▶️",c:"#ff2a2a"},{id:"telegram",ar:"تيليجرام",en:"Telegram",e:"✈️",c:"#2aabee"},
   {id:"facebook",ar:"فيسبوك",en:"Facebook",e:"f",c:"#1877f2"},{id:"whatsapp",ar:"واتساب",en:"WhatsApp",e:"🟢",c:"#25a55a"},
   {id:"snapchat",ar:"سناب شات",en:"Snapchat",e:"👻",c:"#d9a800"}];
-const SECS={
+const SECS_BASE={
   rashq:{ar:"الرشق",en:"Boost",lv:3,inp:["الرابط","Link"]},
   tamweel:{ar:"التمويل",en:"Funding",lv:3,inp:["الرابط","Link"]},
   games:{ar:"شحن الألعاب",en:"Game top-up",lv:2,inp:["ID اللاعب","Player ID"]},
   apps:{ar:"شحن البرامج",en:"App top-up",lv:2,inp:["الحساب أو ملاحظات","Account or notes"]},
   numbers:{ar:"الأرقام",en:"Numbers",lv:2,inp:["ملاحظات (اختياري)","Notes (optional)"]}};
+const allSecs=()=>{const o={...SECS_BASE};(S.cfg.customTiles||[]).forEach(t=>{if(t.kind==="sec")o[t.id]={ar:t.ar,en:t.en||t.ar,lv:2,inp:["ملاحظات (اختياري)","Notes (optional)"],custom:1}});return o};
+const platAll=()=>[...PLATS,...(S.cfg.customPlats||[])];
+const plats=()=>platAll().filter(p=>!(S.cfg.hiddenPlats||[]).includes(p.id));
 const TILES=[
   {id:"rank",ar:"مركزي",en:"My rank",ic:"trophy",c:"#38b6ff"},
   {id:"rashq",ar:"الرشق",en:"Boost",ic:"rocket",c:"#ff6b3d"},
@@ -184,6 +198,7 @@ const TILES=[
   {id:"games",ar:"شحن العاب",en:"Game top-up",ic:"gamepad",c:"#ff4d5e"},
   {id:"apps",ar:"شحن برامج",en:"App top-up",ic:"download",c:"#7f6dff"},
   {id:"contact",ar:"مواقع تواصل المطور",en:"Contact the developer",ic:"chat",c:"#f5c542"}];
+const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar,en:t.en||t.ar,e:t.e||"⭐",c:t.c||"#38b6ff",custom:1}))];
 const IC={
   trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/>',
   rocket:'<path d="M12 3c3 2 5 5 5 9l-2 3H9l-2-3c0-4 2-7 5-9z"/><circle cx="12" cy="10" r="1.6"/><path d="M9 15l-3 3M15 15l3 3M12 17v4"/>',
@@ -210,8 +225,8 @@ const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;re
 const AVATAR=`<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="52" r="26" fill="#f3b99a"/><path d="M34 46c0-18 14-26 28-24 12 1 22 9 22 22-8-3-14-9-16-14-5 7-18 13-34 16z" fill="#5a3320"/><circle cx="51" cy="54" r="2.6" fill="#2a1a12"/><circle cx="69" cy="54" r="2.6" fill="#2a1a12"/><path d="M52 64c4 4 12 4 16 0" stroke="#7a3b2a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M14 122c0-22 20-32 46-32s46 10 46 32z" fill="#d8283a"/></svg>`;
 
 /* ============ الحالة ============ */
-const S={user:null,profile:null,cfg:DEFAULT_CFG,services:[],orders:[],allOrders:[],err:"",ready:false,filter:"all",aTab:"orders",aFilter:"pending",users:null,reports:null,refs:null,tx:null,rank:null};
-let R=[{n:"home"}],U=[],adminOn=false,prefsApplied=false;
+const S={user:null,profile:null,cfg:DEFAULT_CFG,services:[],orders:[],allOrders:[],err:"",ready:false,filter:"all",aTab:"orders",aFilter:"pending",users:null,reports:null,myReports:[],allReports:[],chatMsgs:[],chatId:"",draft:"",refs:null,tx:null,rank:null};
+let R=[{n:"home"}],U=[],adminOn=false,prefsApplied=false,chatUnsub=null;
 const isOwner=()=>!!S.user&&(S.user.email||"").toLowerCase()===OWNER&&S.user.emailVerified;
 const role=()=>S.profile?.role||"user";
 const isStaff=()=>isOwner()||role()==="assistant";
@@ -246,7 +261,7 @@ const priceLabel=s=>isQty(s)?`$${money(s.price)} ${L("لكل","per")} ${s.unit}`
 const priceFor=(s,q)=>isQty(s)?Math.max(1,Math.floor((s.price*q+s.unit-1)/s.unit)):s.price;
 
 /* ============ مستمعات البيانات ============ */
-function stopAll(){U.forEach(f=>{try{f()}catch(e){}});U=[];adminOn=false;prefsApplied=false;S.ready=false;S.profile=null;S.orders=[];S.allOrders=[]}
+function stopAll(){U.forEach(f=>{try{f()}catch(e){}});U=[];adminOn=false;prefsApplied=false;S.ready=false;S.profile=null;S.orders=[];S.allOrders=[];S.myReports=[];S.allReports=[];if(chatUnsub){chatUnsub();chatUnsub=null}}
 function permErr(e){if(e?.code==="permission-denied"){S.err="rules";render()}}
 function startData(u){
   const uid=u.uid;
@@ -256,13 +271,20 @@ function startData(u){
     if(isStaff()&&!adminOn){adminOn=true;listenAdmin()}
     if(first)R=[{n:"home"}];refresh()},permErr));
   U.push(F.onSnapshot(F.collection(db,"services"),s=>{S.err="";S.services=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},permErr));
-  U.push(F.onSnapshot(F.doc(db,"config","app"),d=>{const c=d.exists()?d.data():{};S.cfg={...DEFAULT_CFG,...c,links:{...DEFAULT_CFG.links,...c.links},handles:{...DEFAULT_CFG.handles,...c.handles},rates:{...DEFAULT_CFG.rates,...c.rates},tiles:c.tiles||{}};refresh()},permErr));
+  U.push(F.onSnapshot(F.doc(db,"config","app"),d=>{const c=d.exists()?d.data():{};S.cfg={...DEFAULT_CFG,...c,links:{...DEFAULT_CFG.links,...c.links},handles:{...DEFAULT_CFG.handles,...c.handles},rates:{...DEFAULT_CFG.rates,...c.rates},tiles:c.tiles||{},customTiles:c.customTiles||[],customPlats:c.customPlats||[],hiddenPlats:c.hiddenPlats||[]};refresh()},permErr));
+  let firstR=true;
+  U.push(F.onSnapshot(F.query(F.collection(db,"reports"),F.where("uid","==",uid)),s=>{
+    if(!firstR)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.lastFrom==="admin"&&!(top().n==="chat"&&top().p?.id===ch.doc.id))toast(L("رد جديد من المطور","New reply from the developer"),"ok")});
+    firstR=false;S.myReports=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort(byLast);refresh()},permErr));
   let firstO=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.where("uid","==",uid)),s=>{
     if(!firstO)s.docChanges().forEach(ch=>{if(ch.type==="modified"){const o=ch.doc.data(),x=STAT[o.status];if(x)toast(`${L("طلبك","Order")} #${ch.doc.id.slice(-6)}: ${L(x[0],x[1])}`,o.status==="completed"?"ok":o.status==="rejected"?"bad":"")}});
     firstO=false;S.orders=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||9e9)-(a.createdAt?.seconds||9e9));refresh()},permErr));
 }
 function listenAdmin(){
+  if(isOwner()){let firstA=true;U.push(F.onSnapshot(F.collection(db,"reports"),s=>{
+    if(!firstA)s.docChanges().forEach(ch=>{const r=ch.doc.data();if((ch.type==="added"||ch.type==="modified")&&(r.lastFrom||"user")==="user"&&r.uid!==S.user.uid&&!(top().n==="chat"&&top().p?.id===ch.doc.id))toast(L("رسالة جديدة من @","New message from @")+(r.username||""),"ok")});
+    firstA=false;S.allReports=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort(byLast);refresh()},permErr))}
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.orderBy("createdAt","desc"),F.limit(150)),s=>{S.allOrders=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},permErr));
 }
 function refresh(){
@@ -273,6 +295,33 @@ function refresh(){
 F.onAuthStateChanged(auth,async u=>{stopAll();S.user=u;S.err="";if(!u){R=[{n:"auth",p:{mode:"login"}}];render();return}
   if((u.email||"").toLowerCase()===OWNER){try{await u.reload();await u.getIdToken(true)}catch(e){}}
   startData(u);render()});
+
+/* ============ مساعدات: الدعم والصور والإعدادات ============ */
+const lastSec=r=>(r.lastAt||r.createdAt)?.seconds||9e9;
+const byLast=(a,b)=>lastSec(b)-lastSec(a);
+const seenAt=id=>{try{return parseInt(localStorage.getItem("seen_"+id)||0)}catch(e){return 0}};
+const unreadUser=r=>r.lastFrom==="admin"&&lastSec(r)>seenAt(r.id);
+const unreadAdmin=r=>(r.lastFrom||"user")==="user"&&r.uid!==S.user?.uid&&lastSec(r)>seenAt(r.id);
+const markSeen=id=>{try{const t=[...S.myReports,...S.allReports].find(x=>x.id===id);localStorage.setItem("seen_"+id,String(Math.max(Math.floor(Date.now()/1000),t?lastSec(t)===9e9?0:lastSec(t):0)))}catch(e){}};
+const supportLabel=()=>{const n=S.myReports.filter(unreadUser).length;return L("الدعم / إبلاغ عن مشكلة","Support / report a problem")+(n?` (${n})`:"")};
+const allThreads=()=>[...S.myReports,...S.allReports];
+function chatHTML(){const id=top().p?.id,t=allThreads().find(x=>x.id===id)||{},adm=!!t.uid&&t.uid!==S.user.uid;
+  const ms=S.chatMsgs.length?S.chatMsgs:(t.text?[{from:"user",text:t.text,createdAt:t.createdAt}]:[]);
+  return ms.map(m=>{const mine=adm?m.from==="admin":m.from==="user";return `<div class="bub ${mine?"me":"them"}">${esc(m.text)}<small>${m.from==="admin"?L("المطور","Developer")+" · ":""}${fmtDate(m.createdAt)}</small></div>`}).join("")||`<div class="empty">${L("لا توجد رسائل","No messages")}</div>`}
+function subscribeChat(id){if(chatUnsub)chatUnsub();S.chatMsgs=[];S.chatId=id;
+  chatUnsub=F.onSnapshot(F.query(F.collection(db,"reports",id,"msgs"),F.orderBy("createdAt","asc")),s=>{
+    S.chatMsgs=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})}));
+    const b=$("#chatBox");if(b){b.innerHTML=chatHTML();scrollTo(0,document.body.scrollHeight)}markSeen(id)},e=>toast(errMsg(e),"bad"))}
+const photoOK=p=>typeof p==="string"&&p.length<60000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p);
+const avatarIn=p=>photoOK(p)?`<img src="${p}" alt="">`:AVATAR;
+async function pickPhoto(file){if(!file)return;
+  try{const url=await new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+      img.onload=()=>{const m=Math.min(img.width,img.height),c=document.createElement("canvas");c.width=c.height=192;c.getContext("2d").drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);URL.revokeObjectURL(u);
+        let q=.85,d=c.toDataURL("image/jpeg",q);while(d.length>45000&&q>.35){q-=.1;d=c.toDataURL("image/jpeg",q)}res(d)};
+      img.onerror=()=>rej(new Error(L("تعذر قراءة الصورة","Could not read the image")));img.src=u});
+    const b=F.writeBatch(db);b.update(F.doc(db,"users",S.user.uid),{photo:url});b.update(F.doc(db,"publicProfiles",S.user.uid),{photo:url});await b.commit();toast(L("تم تغيير الصورة","Photo updated"),"ok")}
+  catch(e){toast(errMsg(e),"bad")}}
+async function saveCfg(patch,msg){try{await F.setDoc(F.doc(db,"config","app"),patch,{merge:true});if(msg)toast(msg,"ok")}catch(e){toast(errMsg(e),"bad")}}
 
 /* ============ الشاشات ============ */
 const head=(title,o={})=>`<div class="top">${o.back?`<button class="ib back" data-act="back">${ico("back")}</button>`:""}<h1>${esc(title)}</h1>${o.acts||""}</div>`;
@@ -295,29 +344,29 @@ SC.auth=p=>{const m=p.mode||"login",ref=new URLSearchParams(location.search).get
   <div class="seg" style="margin-top:14px"><button data-act="lang" data-v="ar" class="${lang==="ar"?"on":""}">العربية</button><button data-act="lang" data-v="en" class="${lang==="en"?"on":""}">English</button></div></div>`};
 
 SC.home=()=>{const c=cfg(),pr=S.profile,name=pr?.displayName||pr?.username||"";
-  const tiles=TILES.map((t,i)=>({...t,...(c.tiles[t.id]||{}),i})).filter(t=>!t.hidden).sort((a,b)=>(a.order??a.i)-(b.order??b.i));
+  const tiles=allTiles().map((t,i)=>({...t,...(c.tiles[t.id]||{}),i})).filter(t=>!t.hidden).sort((a,b)=>(a.order??a.i)-(b.order??b.i));
   const unv=S.user&&!S.user.emailVerified?`<div class="notice">${L("بريدك غير مفعّل. افتح رسالة التفعيل المرسلة إلى بريدك.","Your email is not verified. Open the verification email we sent you.")} <button class="btn sm" style="display:inline-flex;margin-top:6px" data-act="resend">${L("إعادة الإرسال","Resend")}</button></div>`:"";
   return `${head("Caesar - سيزر",{acts:`<div class="acts"><button class="ib" data-act="menu">${ico("dots")}</button><button class="ib" data-act="tab" data-n="settings">${ico("gear")}</button></div>`})}
   ${warn()}${unv}${c.notice?`<div class="notice">📢 ${esc(c.notice)}</div>`:""}
-  <button class="avatar" data-act="go" data-n="profile" aria-label="${L("ملفي","Profile")}"><span>${AVATAR}</span></button>
+  <button class="avatar" data-act="go" data-n="profile" aria-label="${L("ملفي","Profile")}"><span>${avatarIn(pr?.photo)}</span></button>
   <div style="text-align:center;font-weight:800;margin:-4px 0 10px">${esc(name)}</div>
   <button class="bal" data-act="tab" data-n="topup">${ico("wallet")}<span>${L("رصيد الحساب","Account balance")}: <span data-bind="bal">${money(pr?.balance)}</span> ${L("دولار","USD")}</span></button>
   <div class="sec-t">${L("الخدمات","Services")} ${ico("shield")}</div>
-  <div class="grid">${tiles.map(t=>`<button class="tile" style="--c:${t.c}" data-act="tile" data-id="${t.id}"><span class="tic">${ico(t.ic)}</span><span>${esc(lang==="ar"?(t.arN||t.ar):(t.enN||t.en))}</span>
+  <div class="grid">${tiles.map(t=>`<button class="tile" style="--c:${t.c}" data-act="tile" data-id="${t.id}">${t.e?`<span class="tic emo">${esc(t.e)}</span>`:`<span class="tic">${ico(t.ic)}</span>`}<span>${esc(lang==="ar"?(t.arN||t.ar):(t.enN||t.en))}</span>
   ${t.id==="rank"?`<span class="chips"><span class="chip" style="--c:#38b6ff">${L("مركز 1","Rank 1")}</span><span class="chip" style="--c:#f5b53d">${L("مركز 2","Rank 2")}</span><span class="chip" style="--c:#ff5566">${L("مركز 3","Rank 3")}</span></span>`:""}</button>`).join("")}</div>`};
 
 function groupsOf(sec){
-  if(sec==="rashq"||sec==="tamweel")return PLATS.map(p=>({id:p.id,name:L(p.ar,p.en),e:p.e,c:p.c,n:S.services.filter(s=>s.section===sec&&s.group===p.id&&s.active).length}));
+  if(sec==="rashq"||sec==="tamweel")return plats().map(p=>({id:p.id,name:L(p.ar,p.en),e:p.e,c:p.c,n:S.services.filter(s=>s.section===sec&&s.group===p.id&&s.active).length}));
   const m=new Map();S.services.filter(s=>s.section===sec&&s.active).forEach(s=>m.set(s.group,(m.get(s.group)||0)+1));
   return [...m].map(([g,n])=>({id:g,name:g,e:[...g][0]?.toUpperCase(),c:hue(g),n}));
 }
 SC.groups=p=>{const g=groupsOf(p.sec);
-  return `${head(L(SECS[p.sec].ar,SECS[p.sec].en),{back:1})}${warn()}${g.length?`<div class="g2">${g.map(x=>`<button class="gcard" data-act="group" data-sec="${p.sec}" data-g="${esc(x.id)}"><span class="ico" style="background:${x.c}">${esc(x.e)}</span>${esc(x.name)}<small class="muted">${x.n} ${L("خدمة","services")}</small></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد خدمات بعد","No services yet")}</div>`}`};
+  return `${head(L(allSecs()[p.sec].ar,allSecs()[p.sec].en),{back:1})}${warn()}${g.length?`<div class="g2">${g.map(x=>`<button class="gcard" data-act="group" data-sec="${p.sec}" data-g="${esc(x.id)}"><span class="ico" style="background:${x.c}">${esc(x.e)}</span>${esc(x.name)}<small class="muted">${x.n} ${L("خدمة","services")}</small></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد خدمات بعد","No services yet")}</div>`}`};
 SC.types=p=>{const list=S.services.filter(s=>s.section===p.sec&&s.group===p.g&&s.active),m=new Map();list.forEach(s=>m.set(s.type||"-",(m.get(s.type||"-")||0)+1));
-  const pl=PLATS.find(x=>x.id===p.g);
+  const pl=platAll().find(x=>x.id===p.g);
   return `${head(pl?L(pl.ar,pl.en):p.g,{back:1})}${m.size?`<div class="list">${[...m].map(([t,n])=>`<button class="card row" data-act="type" data-sec="${p.sec}" data-g="${esc(p.g)}" data-t="${esc(t)}"><span class="grow"><b>${esc(t)}</b><br><small>${n} ${L("باقة","packages")}</small></span><span class="muted">${ico("back")}</span></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد خدمات بعد","No services yet")}</div>`}`};
 SC.pkgs=p=>{const list=S.services.filter(s=>s.section===p.sec&&s.group===p.g&&(p.t===undefined||(s.type||"-")===p.t)&&s.active).sort((a,b)=>(a.order||0)-(b.order||0));
-  return `${head(p.t&&p.t!=="-"?p.t:(PLATS.find(x=>x.id===p.g)?.[lang]||p.g),{back:1})}${list.length?`<div class="list">${list.map(s=>`<button class="card row" data-act="pkg" data-id="${s.id}"><span class="grow"><b>${esc(svcName(s))}</b>${s.desc?`<br><small>${esc(s.desc)}</small>`:""}<div class="chips" style="justify-content:flex-start;margin-top:4px">${s.guarantee?`<span class="chip">🛡 ${esc(s.guarantee)}</span>`:""}${s.duration?`<span class="chip">⏱ ${esc(s.duration)}</span>`:""}${isQty(s)?`<span class="chip">${L("الكمية","Qty")} ${s.min} - ${s.max}</span>`:""}</div></span><span class="price">${priceLabel(s)}</span></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد باقات","No packages")}</div>`}`};
+  return `${head(p.t&&p.t!=="-"?p.t:(platAll().find(x=>x.id===p.g)?.[lang]||p.g),{back:1})}${list.length?`<div class="list">${list.map(s=>`<button class="card row" data-act="pkg" data-id="${s.id}"><span class="grow"><b>${esc(svcName(s))}</b>${s.desc?`<br><small>${esc(s.desc)}</small>`:""}<div class="chips" style="justify-content:flex-start;margin-top:4px">${s.guarantee?`<span class="chip">🛡 ${esc(s.guarantee)}</span>`:""}${s.duration?`<span class="chip">⏱ ${esc(s.duration)}</span>`:""}${isQty(s)?`<span class="chip">${L("الكمية","Qty")} ${s.min} - ${s.max}</span>`:""}</div></span><span class="price">${priceLabel(s)}</span></button>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد باقات","No packages")}</div>`}`};
 SC.order=p=>{const s=S.services.find(x=>x.id===p.id);if(!s)return head("",{back:1})+`<div class="empty">${L("الخدمة غير متوفرة","Service unavailable")}</div>`;
   if(s.section==="games"||s.section==="apps"){const tk=/تيك|tiktok/i.test((s.name||"")+" "+(s.nameEn||"")+" "+(s.group||"")+" "+(s.type||""));
     return `${head(L("تفاصيل الطلب","Order details"),{back:1})}<div class="card"><b style="font-size:17px">${esc(svcName(s))}</b>${s.desc?`<p class="muted">${esc(s.desc)}</p>`:""}<hr>
@@ -326,7 +375,7 @@ SC.order=p=>{const s=S.services.find(x=>x.id===p.id);if(!s)return head("",{back:
     <div class="notice" style="margin-top:12px">📌 ${L("هذه الخدمة تُنفَّذ يدوياً ولا تُطلب مباشرة من التطبيق. راسل المطور على بوت التواصل أو على اليوزر، وسيتم خصم المبلغ من رصيدك عند الموافقة على طلبك، ثم يتم الشحن المباشر سواء على تيليجرام أو شدات ببجي أو غيرها.","This service is done manually and cannot be ordered directly in the app. Message the developer on the contact bot or username. The amount is deducted from your balance once your order is approved, then it is topped up directly (Telegram, PUBG UC, etc.).")}</div>
     ${tk?`<div class="notice bad" style="margin-top:12px">⚠️ ${L("مهم: شحن عملات تيك توك يتطلب تسجيل مطور البرنامج في حسابك مؤقتاً لشحن العملات، ويمكنك إخراجه من حسابك عند إتمام المهمة.","Important: TikTok coins top-up requires the developer to be logged into your account temporarily. You can log him out once the job is done.")}</div>`:""}
     <button class="btn" data-act="manualok" data-id="${s.id}" style="margin-top:12px">${L("موافق، متابعة","Agree and continue")}</button>`}
-  const bal=S.profile?.balance||0,sc=SECS[s.section],q=isQty(s),start=q?(s.min||1):0,price0=priceFor(s,start),low0=bal<price0;
+  const bal=S.profile?.balance||0,sc=allSecs()[s.section],q=isQty(s),start=q?(s.min||1):0,price0=priceFor(s,start),low0=bal<price0;
   const chips=q?[1,2,5,10,50].map(m=>s.min*m).filter(v=>v<=s.max):[];
   return `${head(L("تأكيد الطلب","Confirm order"),{back:1})}<div class="card"><b style="font-size:17px">${esc(svcName(s))}</b>${s.desc?`<p class="muted">${esc(s.desc)}</p>`:""}<hr>
   <div class="kv"><span>${L("السعر","Price")}</span><b class="price">${priceLabel(s)}</b></div>
@@ -362,12 +411,12 @@ SC.settings=()=>{const th=[["dark",L("أسود","Black")],["light",L("أبيض",
   <div class="list" style="margin-top:14px">${isStaff()?`<button class="btn" data-act="go" data-n="admin">${ico("shield")} ${isOwner()?L("لوحة المطور","Developer panel"):L("لوحة المساعد","Assistant panel")}</button>`:""}
   ${S.user&&!isOwner()&&(S.user.email||"").toLowerCase()===OWNER?`<div class="notice">${L("فعّل بريدك الإلكتروني ثم اضغط الزر لتفعيل صلاحية المطور.","Verify your email, then press the button to unlock developer access.")}<button class="btn sm" style="margin-top:6px" data-act="verifycheck">${L("تحقق من التفعيل","Check verification")}</button></div>`:""}
   <button class="btn sec" data-act="go" data-n="profile">${ico("user")} ${L("ملفي الشخصي والدعوات","Profile and invites")}</button>
-  <button class="btn sec" data-act="report">${L("إبلاغ عن مشكلة","Report a problem")}</button>
+  <button class="btn sec" data-act="report">${supportLabel()}</button>
   <button class="btn sec" data-act="link" data-k="dev">${L("مراسلة المطور","Message the developer")}</button>
   <button class="btn bad" data-act="logout">${L("تسجيل الخروج","Log out")}</button></div>`};
 
 SC.profile=()=>{const pr=S.profile||{},inv=`${location.origin}${location.pathname}?ref=${pr.username||""}`;
-  return `${head(L("ملفي الشخصي","My profile"),{back:1})}<div class="avatar" style="width:96px;height:96px"><span>${AVATAR}</span></div>
+  return `${head(L("ملفي الشخصي","My profile"),{back:1})}<div class="avatar" style="width:96px;height:96px"><span>${avatarIn(pr.photo)}</span></div><div class="seg" style="margin:0 0 12px"><button data-act="photo">${L("تغيير الصورة","Change photo")}</button>${photoOK(pr.photo)?`<button data-act="photodel">${L("حذف الصورة","Remove photo")}</button>`:""}</div><input type="file" id="f_photo" accept="image/*" hidden>
   <div class="card"><div class="field"><label>${L("الاسم الظاهر","Display name")}</label><input id="f_name" value="${esc(pr.displayName)}" maxlength="30"></div><button class="btn sm" data-act="savename">${L("حفظ الاسم","Save name")}</button>
   <hr><div class="kv"><span>${L("اسم المستخدم","Username")}</span><b dir="ltr">@${esc(pr.username)}</b></div><div class="kv"><span>${L("البريد","Email")}</span><b dir="ltr">${esc(pr.email)}</b></div>
   <div class="kv"><span>${L("الرصيد","Balance")}</span><b>$<span data-bind="bal">${money(pr.balance)}</span></b></div>
@@ -386,9 +435,15 @@ SC.contact=()=>{const h=cfg().handles;const it=[["dev","Telegram",h.dev,"#2aabee
   return `${head(L("مواقع تواصل المطور","Contact the developer"),{back:1})}<div class="list">${it.map(([k,n,v,c])=>`<button class="card row" data-act="link" data-k="${k}"><span class="ico" style="background:${c}">${ico("chat")}</span><span class="grow"><b>${n}</b><br><small dir="ltr">${esc(v)}</small></span>${ico("ext")}</button>`).join("")}</div>
   <p class="muted" style="text-align:center;margin-top:16px">${L("تابعنا ليصلك كل جديد والعروض والخصومات والخدمات الجديدة.","Follow us for news, offers, discounts and new services.")}</p>`};
 
+SC.support=()=>`${head(L("الدعم والبلاغات","Support"),{back:1})}<div class="list"><button class="btn" data-act="newrep">${ico("plus")} ${L("رسالة جديدة للمطور","New message to the developer")}</button>
+  ${S.myReports.map(r=>`<button class="card row" data-act="openchat" data-id="${r.id}"><span class="grow"><b>${esc((r.text||"").slice(0,60))}</b><br><small>${fmtDate(r.lastAt||r.createdAt)}</small></span>${unreadUser(r)?`<span class="pill p-ok">${L("جديد","New")}</span>`:""}</button>`).join("")||`<div class="empty">${ico("inbox")}${L("لا توجد رسائل بعد","No messages yet")}</div>`}</div>`;
+SC.chat=p=>{const t=allThreads().find(x=>x.id===p.id)||{},adm=!!t.uid&&t.uid!==S.user.uid;
+  return `${head(adm?"@"+(t.username||""):L("محادثة مع المطور","Chat with the developer"),{back:1})}<div id="chatBox" class="chat">${chatHTML()}</div>
+  <div class="chatin"><textarea id="f_msg" data-in="draft" maxlength="800" rows="2" placeholder="${L("اكتب رسالتك...","Type a message...")}">${esc(S.draft||"")}</textarea><button class="btn" data-act="sendmsg" data-id="${p.id}">${L("إرسال","Send")}</button></div>`};
+
 /* ----- لوحة المطور ----- */
 SC.admin=()=>{const own=isOwner(),tabs=[["orders",L("الطلبات","Orders")]];
-  if(own)tabs.push(["services",L("الخدمات","Services")],["users",L("المستخدمون","Users")],["inbox",L("الدعوات والبلاغات","Referrals")],["settings",L("الإعدادات","Settings")]);
+  if(own)tabs.push(["services",L("الخدمات","Services")],["users",L("المستخدمون","Users")],["inbox",L("الدعوات والرسائل","Inbox")+(S.allReports.filter(unreadAdmin).length?` (${S.allReports.filter(unreadAdmin).length})`:"")],["settings",L("الإعدادات","Settings")]);
   const t=own?S.aTab:"orders";
   return `${head(own?L("لوحة المطور","Developer panel"):L("لوحة المساعد","Assistant panel"),{back:1})}${warn()}<div class="tabs">${tabs.map(([k,n])=>`<button class="${t===k?"on":""}" data-act="atab" data-k="${k}">${n}</button>`).join("")}</div><div id="aBody">${A[t]()}</div>`};
 const A={};
@@ -397,32 +452,45 @@ A.orders=()=>{const f=S.aFilter,list=S.allOrders.filter(o=>f==="all"||o.status==
   ${list.length?`<div class="list">${list.map(o=>`<div class="card"><div class="row"><div class="grow"><b>${esc(o.serviceName)}</b>${o.qty?` <span class="chip">× ${o.qty}</span>`:""}<br><small>#${esc(o.id)} · @${esc(o.username)} · ${fmtDate(o.createdAt)}</small></div>${pill(o.status)}</div>
   ${o.input?`<div class="code" style="margin:8px 0">${esc(o.input)}</div>`:""}<div class="row" style="margin-top:6px"><b class="price">$${money(o.price)}</b>${o.handledByName?`<small class="muted">${L("نفّذه","By")}: ${esc(o.handledByName)}</small>`:""}</div>
   ${o.status==="pending"||o.status==="processing"?`<div class="seg" style="margin-top:10px">${can("complete")?`${o.status==="pending"?`<button data-act="ost" data-id="${o.id}" data-s="processing">${L("قيد التنفيذ","Processing")}</button>`:""}<button data-act="ost" data-id="${o.id}" data-s="completed" style="color:var(--ok)">${L("اكتمل الطلب","Complete")}</button>`:""}${can("reject")?`<button data-act="ost" data-id="${o.id}" data-s="rejected" style="color:var(--bad)">${L("رفض","Reject")}</button>`:""}</div>`:""}</div>`).join("")}</div>`:`<div class="empty">${ico("inbox")}${L("لا توجد طلبات","No orders")}</div>`}`};
-A.services=()=>{const secs=Object.keys(SECS);
+A.services=()=>{const ss=allSecs(),row=s=>`<div class="card row"><span class="grow" style="opacity:${s.active?1:.5}"><b>${esc(s.name)}</b><br><small>${esc(s.type||"")}${s.type?" · ":""}${priceLabel(s)}${s.active?"":" · "+L("متوقف","off")}</small></span>
+  <button class="ib" data-act="svctoggle" data-id="${s.id}">${ico(s.active?"check":"x")}</button><button class="ib" data-act="svcform" data-id="${s.id}">${ico("edit")}</button><button class="ib" data-act="svcdel" data-id="${s.id}" style="color:var(--bad)">${ico("trash")}</button></div>`;
   return `<div class="list"><button class="btn" data-act="svcform">${ico("plus")} ${L("إضافة خدمة / باقة","Add service / package")}</button>${S.services.length?"":`<button class="btn sec" data-act="seed">${L("إضافة خدمات تجريبية جاهزة","Add sample services")}</button>`}
-  ${secs.map(sec=>{const l=S.services.filter(s=>s.section===sec).sort((a,b)=>(a.group+a.type).localeCompare(b.group+b.type));return l.length?`<div class="sec-t" style="margin-top:10px">${L(SECS[sec].ar,SECS[sec].en)}</div>${l.map(s=>`<div class="card row"><span class="grow" style="opacity:${s.active?1:.5}"><b>${esc(s.name)}</b><br><small>${esc(PLATS.find(p=>p.id===s.group)?.[lang]||s.group)}${s.type?" · "+esc(s.type):""} · ${priceLabel(s)}${s.active?"":" · "+L("متوقف","off")}</small></span>
-  <button class="ib" data-act="svctoggle" data-id="${s.id}">${ico(s.active?"check":"x")}</button><button class="ib" data-act="svcform" data-id="${s.id}">${ico("edit")}</button><button class="ib" data-act="svcdel" data-id="${s.id}" style="color:var(--bad)">${ico("trash")}</button></div>`).join("")}`:""}).join("")}</div>`};
+  ${Object.keys(ss).map(sec=>{const l=S.services.filter(x=>x.section===sec).sort((a,b)=>((a.type||"")+a.name).localeCompare((b.type||"")+b.name)),gs=[...new Set(l.map(x=>x.group))];
+    return `<div class="row" style="margin-top:14px"><div class="sec-t grow" style="margin:0">${L(ss[sec].ar,ss[sec].en)}</div><button class="btn sm" data-act="svcform" data-sec="${sec}">${ico("plus")} ${L("إضافة","Add")}</button></div>
+    ${gs.map(g=>`<div class="row" style="margin-top:6px"><b class="grow">${esc(platAll().find(p=>p.id===g)?.[lang]||g)}</b><button class="ib" data-act="grpdel" data-sec="${sec}" data-g="${esc(g)}" style="color:var(--bad)" aria-label="delete group">${ico("trash")}</button></div>${l.filter(x=>x.group===g).map(row).join("")}`).join("")||`<div class="muted">${L("لا توجد خدمات","No services")}</div>`}`}).join("")}</div>`};
 A.users=()=>{if(!S.users){loadUsers();return `<div class="empty">…</div>`}
   const q=(S.uq||"").toLowerCase(),l=S.users.filter(u=>!q||(u.username||"").includes(q)||(u.email||"").toLowerCase().includes(q)).slice(0,40);
   return `<div class="field"><input id="f_uq" data-in="uq" placeholder="${L("بحث باسم المستخدم أو البريد","Search username or email")}" value="${esc(S.uq||"")}"></div><div class="list">${l.map(u=>`<button class="card row" data-act="userbox" data-id="${u.id}"><span class="grow"><b>${esc(u.displayName||u.username)}</b> <small>@${esc(u.username)}</small><br><small>${esc(u.email)}${u.role==="assistant"?" · "+L("مساعد","assistant"):""}</small></span><b class="price">$${money(u.balance)}</b></button>`).join("")||`<div class="empty">${L("لا نتائج","No results")}</div>`}</div>`};
 A.inbox=()=>{if(!S.refs){loadInbox();return `<div class="empty">…</div>`}
   return `<div class="sec-t">${L("طلبات مكافأة الدعوات","Referral rewards")}</div><div class="list">${S.refs.filter(r=>r.status==="pending").map(r=>`<div class="card row"><span class="grow"><b>@${esc(r.username)}</b><br><small>${L("دعاه","invited by")} @${esc(r.inviterUsername)}</small></span><button class="btn sm" data-act="refok" data-id="${r.id}">${L("اعتماد","Approve")} $${money(cfg().referralReward)}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>
-  <div class="sec-t" style="margin-top:16px">${L("البلاغات","Reports")}</div><div class="list">${(S.reports||[]).map(r=>`<div class="card"><small>@${esc(r.username)} · ${fmtDate(r.createdAt)}</small><p>${esc(r.text)}</p><button class="btn sm bad" data-act="repdel" data-id="${r.id}">${L("حذف","Delete")}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>`};
+  <div class="sec-t" style="margin-top:16px">${L("البلاغات","Reports")}</div><div class="list">${S.allReports.map(r=>`<div class="card"><button class="row" style="width:100%;text-align:inherit" data-act="openchat" data-id="${r.id}"><span class="grow"><small>@${esc(r.username)} · ${fmtDate(r.lastAt||r.createdAt)}</small><br><b>${esc((r.text||"").slice(0,80))}</b></span>${unreadAdmin(r)?`<span class="pill p-ok">${L("جديد","New")}</span>`:""}</button><button class="btn sm bad" style="margin-top:8px" data-act="repdel" data-id="${r.id}">${L("حذف","Delete")}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>`};
 A.settings=()=>{const c=cfg(),lk=c.links,h=c.handles,f=(id,l,v,d)=>`<div class="field"><label>${l}</label><input id="${id}" value="${esc(v)}" ${d?'dir="ltr"':""}></div>`;
   return `<div class="card">${f("s_notice",L("إعلان يظهر في الرئيسية (اتركه فارغاً للإخفاء)","Home announcement (empty = hidden)"),c.notice)}
   ${f("s_asia",L("سعر آسيا: دينار لكل 1$","Asiacell: IQD per $1"),c.rates.asia,1)}${f("s_master",L("سعر الماستر: $ لكل 1$","Mastercard: $ per $1"),c.rates.master,1)}${f("s_reward",L("مكافأة الدعوة بالدولار","Referral reward in $"),money(c.referralReward),1)}
   ${f("s_dev",L("رابط حساب المطور","Developer link"),lk.dev,1)}${f("s_devh",L("يوزر المطور","Developer handle"),h.dev,1)}${f("s_bot",L("رابط البوت","Bot link"),lk.bot,1)}${f("s_both",L("يوزر البوت","Bot handle"),h.bot,1)}
   ${f("s_store",L("رابط قناة المتجر","Store channel link"),lk.store,1)}${f("s_ig",L("رابط إنستغرام","Instagram link"),lk.ig,1)}${f("s_igh",L("يوزر إنستغرام","Instagram handle"),h.ig,1)}${f("s_tt",L("رابط تيك توك","TikTok link"),lk.tt,1)}${f("s_tth",L("يوزر تيك توك","TikTok handle"),h.tt,1)}</div>
-  <div class="sec-t" style="margin-top:16px">${L("أزرار الرئيسية","Home buttons")}</div><div class="list">${TILES.map((t,i)=>{const o=c.tiles[t.id]||{};return `<div class="card"><div class="g2"><input id="t_ar_${t.id}" value="${esc(o.arN||t.ar)}"><input id="t_en_${t.id}" value="${esc(o.enN||t.en)}" dir="ltr"></div>
-  <div class="row" style="margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="t_h_${t.id}" ${o.hidden?"checked":""}> ${L("إخفاء","Hide")}</label><span class="grow"></span><span class="muted">${L("الترتيب","Order")}</span><input id="t_o_${t.id}" type="number" value="${o.order??i}" style="width:70px"></div></div>`}).join("")}</div>
+  <div class="sec-t" style="margin-top:16px">${L("أزرار الرئيسية","Home buttons")}</div><div class="list">${allTiles().map((t,i)=>{const o=c.tiles[t.id]||{};return `<div class="card"><div class="g2"><input id="t_ar_${t.id}" value="${esc(o.arN||t.ar)}"><input id="t_en_${t.id}" value="${esc(o.enN||t.en)}" dir="ltr"></div>
+  <div class="row" style="margin-top:8px"><label class="chk" style="margin:0"><input type="checkbox" id="t_h_${t.id}" ${o.hidden?"checked":""}> ${L("إخفاء","Hide")}</label><span class="grow"></span>${t.custom?`<button class="ib" data-act="tiledel" data-id="${t.id}" style="color:var(--bad)">${ico("trash")}</button>`:""}<span class="muted">${L("الترتيب","Order")}</span><input id="t_o_${t.id}" type="number" value="${o.order??i}" style="width:70px"></div></div>`}).join("")}</div>
+  <div class="sec-t" style="margin-top:16px">${L("إضافة زر جديد للرئيسية","Add a home button")}</div><div class="card">
+  <div class="g2"><div class="field"><input id="nt_ar" placeholder="${L("الاسم بالعربي","Arabic name")}"></div><div class="field"><input id="nt_en" placeholder="English name" dir="ltr"></div></div>
+  <div class="g2"><div class="field"><input id="nt_e" placeholder="${L("إيموجي مثل 🎁","Emoji e.g. 🎁")}" maxlength="4"></div><div class="field"><input id="nt_c" type="color" value="#38b6ff" style="height:46px;padding:4px"></div></div>
+  <div class="field"><select id="nt_k"><option value="sec">${L("قسم خدمات (تضيف له باقات)","Services section (you add packages)")}</option><option value="link">${L("رابط خارجي (قناة، موقع...)","External link (channel, site...)")}</option></select></div>
+  <div class="field"><input id="nt_u" placeholder="${L("الرابط (للرابط الخارجي فقط) https://","Link (external link only) https://")}" dir="ltr"></div>
+  <button class="btn sm" data-act="tileadd">${ico("plus")} ${L("إضافة الزر","Add button")}</button></div>
+  <div class="sec-t" style="margin-top:16px">${L("المنصات (الرشق والتمويل)","Platforms (Boost and Funding)")}</div><div class="list">${platAll().map(p=>{const hid=(c.hiddenPlats||[]).includes(p.id),cu=(c.customPlats||[]).some(x=>x.id===p.id);
+    return `<div class="card row"><span style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:${esc(p.c)};color:#fff;font-weight:800">${esc(p.e)}</span><span class="grow" style="opacity:${hid?.5:1}"><b>${esc(p.ar)}</b>${hid?` <small>(${L("مخفية","hidden")})</small>`:""}</span>${cu?`<button class="ib" data-act="platdel" data-id="${p.id}" style="color:var(--bad)">${ico("trash")}</button>`:`<button class="ib" data-act="plathide" data-id="${p.id}">${ico(hid?"plus":"x")}</button>`}</div>`}).join("")}
+  <div class="card"><b>${L("إضافة منصة جديدة","Add a new platform")}</b><div class="g2" style="margin-top:8px"><div class="field"><input id="pl_ar" placeholder="${L("الاسم بالعربي","Arabic name")}"></div><div class="field"><input id="pl_en" placeholder="English name" dir="ltr"></div></div>
+  <div class="g2"><div class="field"><input id="pl_e" placeholder="${L("إيموجي أو حرف","Emoji or letter")}" maxlength="4"></div><div class="field"><input id="pl_c" type="color" value="#7f6dff" style="height:46px;padding:4px"></div></div>
+  <button class="btn sm" data-act="platadd">${ico("plus")} ${L("إضافة المنصة","Add platform")}</button></div></div>
   <button class="btn" style="margin-top:14px" data-act="savecfg">${L("حفظ الإعدادات","Save settings")}</button>`};
 
 /* ---- جلب بيانات لوحة المطور ---- */
 async function loadUsers(){try{const s=await F.getDocs(F.query(F.collection(db,"users"),F.limit(300)));S.users=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));refresh()}catch(e){toast(errMsg(e),"bad")}}
-async function loadInbox(){try{const [r,p]=await Promise.all([F.getDocs(F.query(F.collection(db,"referrals"),F.limit(100))),F.getDocs(F.query(F.collection(db,"reports"),F.limit(50)))]);
-  S.refs=r.docs.map(d=>({id:d.id,...d.data()}));S.reports=p.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));refresh()}catch(e){toast(errMsg(e),"bad")}}
+async function loadInbox(){try{const r=await F.getDocs(F.query(F.collection(db,"referrals"),F.limit(100)));S.refs=r.docs.map(d=>({id:d.id,...d.data()}));refresh()}catch(e){toast(errMsg(e),"bad")}}
 
 /* ============ الرسم ============ */
 function render(){
+  if(top().n!=="chat"&&chatUnsub){chatUnsub();chatUnsub=null}
   const r=top(),f=SC[r.n]||SC.home;
   $("#app").innerHTML=!S.user?SC.auth(r.p||{mode:"login"}):!S.ready?`<div class="empty" style="padding-top:35vh">…</div>`:!S.profile?`<div class="empty" style="padding-top:25vh"><p>${L("لم يتم العثور على ملف حسابك.","Your profile was not found.")}</p><br><button class="btn" data-act="logout">${L("تسجيل الخروج","Log out")}</button></div>`:f(r.p||{})+(TABS.includes(r.n)?navBar():"");
   applyLook();after(r.n);
@@ -433,6 +501,7 @@ function updateQty(){const s=S.services.find(x=>x.id===top().p?.id);if(!s||!isQt
   $("#qtyNote").textContent=ok?"":L(`الكمية يجب أن تكون بين ${s.min} و ${s.max}`,`Quantity must be between ${s.min} and ${s.max}`);
   const low=ok&&(S.profile?.balance||0)<price;$("#lowBal").hidden=!low;$("#placeBtn").disabled=!ok||low}
 async function after(n){
+  if(n==="chat"&&(!chatUnsub||S.chatId!==top().p?.id))subscribeChat(top().p.id);
   if(n==="order")updateQty();
   if(n==="topup"&&S.user){try{const s=await F.getDocs(F.query(F.collection(db,"transactions"),F.where("uid","==",S.user.uid)));const l=s.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0)),b=$("#txBox");
     if(b&&top().n==="topup")b.innerHTML=l.length?l.map(t=>`<div class="card row"><span class="grow"><b>${t.amount>0?"+":""}${money(t.amount)}$</b><br><small>${esc(t.note||"")} · ${fmtDate(t.createdAt)}</small></span></div>`).join(""):`<div class="muted">${L("لا توجد عمليات بعد","No transactions yet")}</div>`}catch(e){}}
@@ -445,7 +514,7 @@ async function loadRank(n){
     if(n==="profile"){const e=$("#myRank");if(e)e.textContent="#"+rank;return}
     const col=["#f5b53d","#aab4c4","#d98a52"],ord=[1,0,2];const box=$("#rankBox");if(!box)return;
     box.innerHTML=`<div class="card" style="text-align:center;margin-bottom:14px"><div class="muted">${L("ترتيبك الحالي","Your position")}</div><div style="font-size:38px;font-weight:800;color:var(--accent)">#${rank}</div><small class="muted">${mc} ${L("طلب مكتمل","completed orders")}</small></div>
-    ${l.length?`<div class="podium">${ord.filter(i=>l[i]).map(i=>`<div class="p" style="--c:${col[i]};height:${150-i*22}px"><div style="font-size:28px">${["🥇","🥈","🥉"][i]}</div><b>${esc(l[i].displayName||l[i].username)}</b><small class="muted">${l[i].completedCount||0} ${L("طلب","orders")}</small></div>`).join("")}</div>`:`<div class="empty">${L("لا يوجد متصدرون بعد","No leaders yet")}</div>`}`;
+    ${l.length?`<div class="podium">${ord.filter(i=>l[i]).map(i=>`<div class="p" style="--c:${col[i]};height:${150-i*22}px"><div style="font-size:28px">${["🥇","🥈","🥉"][i]}</div>${photoOK(l[i].photo)?`<img class="pimg" src="${l[i].photo}" alt="">`:""}<b>${esc(l[i].displayName||l[i].username)}</b><small class="muted">${l[i].completedCount||0} ${L("طلب","orders")}</small></div>`).join("")}</div>`:`<div class="empty">${L("لا يوجد متصدرون بعد","No leaders yet")}</div>`}`;
   }catch(e){const box=$("#rankBox");if(box)box.innerHTML=`<div class="empty">${esc(errMsg(e))}</div>`}
 }
 
@@ -463,11 +532,34 @@ const ACT={
   logout:async()=>{await F.signOut(auth)},
   menu:()=>modal(`<h3>${L("خيارات","Options")}</h3><div class="field"><label>${L("تغيير الوضع","Theme")}</label><div class="seg">${[["light",L("أبيض","White")],["dark",L("أسود","Black")],["red",L("أحمر","Red")]].map(([k,n])=>`<button class="${theme===k?"on":""}" data-act="theme" data-v="${k}">${n}</button>`).join("")}</div></div>
     <div class="field"><label>${L("تغيير اللغة","Language")}</label><div class="seg"><button class="${lang==="ar"?"on":""}" data-act="lang" data-v="ar">العربية</button><button class="${lang==="en"?"on":""}" data-act="lang" data-v="en">English</button></div></div>
-    <div class="list"><button class="btn sec" data-act="report">${L("إبلاغ عن مشكلة","Report a problem")}</button><button class="btn sec" data-act="link" data-k="dev">${L("مراسلة المطور","Message the developer")}</button></div>`),
-  report:()=>modal(`<h3>${L("إبلاغ عن مشكلة","Report a problem")}</h3><div class="field"><textarea id="f_rep" maxlength="800" placeholder="${L("اشرح المشكلة...","Describe the problem...")}"></textarea></div><button class="btn" data-act="sendrep">${L("إرسال","Send")}</button>`),
-  sendrep:async()=>{const t=val("f_rep");if(!t)return;try{await F.addDoc(F.collection(db,"reports"),{uid:S.user.uid,username:S.profile.username,text:t,createdAt:F.serverTimestamp()});closeModal();toast(L("تم إرسال البلاغ","Report sent"),"ok")}catch(e){toast(errMsg(e),"bad")}},
-  tile:d=>{const id=d.id;if(SECS[id])go("groups",{sec:id});else if(id==="rank")go("rank");else if(id==="store")openLink(cfg().links.store);else if(id==="accounts")go("accounts");else if(id==="contact")go("contact")},
-  group:d=>go(SECS[d.sec].lv===3?"types":"pkgs",{sec:d.sec,g:d.g}),type:d=>go("pkgs",{sec:d.sec,g:d.g,t:d.t}),pkg:d=>go("order",{id:d.id}),
+    <div class="list"><button class="btn sec" data-act="report">${supportLabel()}</button><button class="btn sec" data-act="link" data-k="dev">${L("مراسلة المطور","Message the developer")}</button></div>`),
+  report:()=>{closeModal();go("support")},openchat:d=>go("chat",{id:d.id}),
+  newrep:()=>modal(`<h3>${L("رسالة جديدة للمطور","New message to the developer")}</h3><div class="field"><textarea id="f_rep" maxlength="800" placeholder="${L("اشرح المشكلة...","Describe the problem...")}"></textarea></div><button class="btn" data-act="sendrep">${L("إرسال","Send")}</button>`),
+  sendrep:async()=>{const t=val("f_rep");if(!t)return;try{const ref=F.doc(F.collection(db,"reports")),b=F.writeBatch(db);
+    b.set(ref,{uid:S.user.uid,username:S.profile.username,text:t,createdAt:F.serverTimestamp(),lastAt:F.serverTimestamp(),lastFrom:"user"});
+    b.set(F.doc(F.collection(db,"reports",ref.id,"msgs")),{from:"user",text:t,createdAt:F.serverTimestamp()});await b.commit();closeModal();go("chat",{id:ref.id})}catch(e){toast(errMsg(e),"bad")}},
+  sendmsg:async d=>{const text=val("f_msg");if(!text)return;const t=allThreads().find(x=>x.id===d.id);if(!t)return;const from=isOwner()&&t.uid!==S.user.uid?"admin":"user";
+    try{const b=F.writeBatch(db);b.set(F.doc(F.collection(db,"reports",d.id,"msgs")),{from,text,createdAt:F.serverTimestamp()});b.update(F.doc(db,"reports",d.id),{lastAt:F.serverTimestamp(),lastFrom:from});await b.commit();S.draft="";const i=$("#f_msg");if(i)i.value=""}catch(e){toast(errMsg(e),"bad")}},
+  photo:()=>$("#f_photo")?.click(),
+  photodel:async()=>{try{const b=F.writeBatch(db);b.update(F.doc(db,"users",S.user.uid),{photo:F.deleteField()});b.update(F.doc(db,"publicProfiles",S.user.uid),{photo:F.deleteField()});await b.commit();toast(L("تم حذف الصورة","Photo removed"),"ok")}catch(e){toast(errMsg(e),"bad")}},
+  tileadd:async()=>{const ar=val("nt_ar"),en=val("nt_en"),e=val("nt_e")||"⭐",c=$("#nt_c").value,k=val("nt_k"),u=val("nt_u");
+    if(!ar)return toast(L("اكتب اسم الزر","Enter the button name"),"bad");
+    if(k==="link"&&!/^https?:\/\//i.test(u))return toast(L("اكتب رابطاً صحيحاً يبدأ بـ https://","Enter a valid link starting with https://"),"bad");
+    await saveCfg({customTiles:[...(cfg().customTiles||[]),{id:"c"+Date.now().toString(36),ar,en,e,c,kind:k,...(k==="link"?{url:u}:{})}]},L("تمت إضافة الزر","Button added"))},
+  tiledel:async d=>{const t=(cfg().customTiles||[]).find(x=>x.id===d.id);if(!t)return;
+    if(!(await ask(t.kind==="sec"?L("حذف هذا القسم مع كل خدماته؟","Delete this section and all its services?"):L("حذف هذا الزر؟","Delete this button?"))))return;
+    try{if(t.kind==="sec"){const l=S.services.filter(x=>x.section===t.id);for(let i=0;i<l.length;i+=400){const b=F.writeBatch(db);l.slice(i,i+400).forEach(x=>b.delete(F.doc(db,"services",x.id)));await b.commit()}}
+      await saveCfg({customTiles:(cfg().customTiles||[]).filter(x=>x.id!==t.id)},L("تم الحذف","Deleted"))}catch(e){toast(errMsg(e),"bad")}},
+  platadd:async()=>{const ar=val("pl_ar"),en=val("pl_en"),e=val("pl_e")||[...ar][0]||"?",c=$("#pl_c").value;if(!ar)return toast(L("اكتب اسم المنصة","Enter the platform name"),"bad");
+    await saveCfg({customPlats:[...(cfg().customPlats||[]),{id:"p"+Date.now().toString(36),ar,en:en||ar,e,c}]},L("تمت إضافة المنصة","Platform added"))},
+  platdel:async d=>{if(!(await ask(L("حذف المنصة مع كل خدماتها؟","Delete this platform and all its services?"))))return;
+    try{const l=S.services.filter(x=>x.group===d.id&&(x.section==="rashq"||x.section==="tamweel"));for(let i=0;i<l.length;i+=400){const b=F.writeBatch(db);l.slice(i,i+400).forEach(x=>b.delete(F.doc(db,"services",x.id)));await b.commit()}
+      await saveCfg({customPlats:(cfg().customPlats||[]).filter(x=>x.id!==d.id)},L("تم الحذف","Deleted"))}catch(e){toast(errMsg(e),"bad")}},
+  plathide:async d=>{const h=cfg().hiddenPlats||[];await saveCfg({hiddenPlats:h.includes(d.id)?h.filter(x=>x!==d.id):[...h,d.id]},L("تم التحديث","Updated"))},
+  grpdel:async d=>{if(!(await ask(L("حذف هذه المجموعة وكل باقاتها؟","Delete this group and all its packages?"))))return;
+    try{const l=S.services.filter(x=>x.section===d.sec&&x.group===d.g);for(let i=0;i<l.length;i+=400){const b=F.writeBatch(db);l.slice(i,i+400).forEach(x=>b.delete(F.doc(db,"services",x.id)));await b.commit()}toast(L("تم الحذف","Deleted"),"ok")}catch(e){toast(errMsg(e),"bad")}},
+  tile:d=>{const id=d.id,ct=(cfg().customTiles||[]).find(x=>x.id===id);if(ct&&ct.kind==="link")return openLink(ct.url);if(allSecs()[id])go("groups",{sec:id});else if(id==="rank")go("rank");else if(id==="store")openLink(cfg().links.store);else if(id==="accounts")go("accounts");else if(id==="contact")go("contact")},
+  group:d=>go(allSecs()[d.sec].lv===3?"types":"pkgs",{sec:d.sec,g:d.g}),type:d=>go("pkgs",{sec:d.sec,g:d.g,t:d.t}),pkg:d=>go("order",{id:d.id}),
   savename:async()=>{const n=val("f_name");if(!n)return;try{const b=F.writeBatch(db);b.update(F.doc(db,"users",S.user.uid),{displayName:n});b.update(F.doc(db,"publicProfiles",S.user.uid),{displayName:n});await b.commit();toast(L("تم الحفظ","Saved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   /* --- حساب --- */
   login:async()=>{try{await F.signInWithEmailAndPassword(auth,val("f_email"),$("#f_pass").value)}catch(e){toast(errMsg(e),"bad")}},
@@ -520,7 +612,7 @@ const ACT={
       if(st==="completed")b.update(F.doc(db,"publicProfiles",o.uid),{completedCount:F.increment(1)});
       await b.commit();toast(L("تم التحديث","Updated"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   /* --- الخدمات --- */
-  svcform:d=>svcForm(d.id?S.services.find(x=>x.id===d.id):{section:"rashq",group:"instagram",active:true,needInput:true,order:0,mode:"qty",unit:1000,min:100,max:100000}),
+  svcform:d=>svcForm(d.id?S.services.find(x=>x.id===d.id):(()=>{const sc=d.sec||"rashq",pl=sc==="rashq"||sc==="tamweel";return{section:sc,group:pl?(plats()[0]?.id||"instagram"):"",active:true,needInput:true,order:0,mode:pl?"qty":"fixed",unit:1000,min:100,max:100000}})()),
   svcsec:()=>svcForm(readSvc()),
   svcsave:async()=>{const v=readSvc();if(!v.name||!v.group||!(v.price>0))return toast(L("أكمل الاسم والمجموعة والسعر","Fill name, group and price"),"bad");
     const q=v.mode==="qty";if(q&&!(v.unit>0&&v.min>=1&&v.max>=v.min))return toast(L("تحقق من الوحدة والحد الأدنى والأعلى","Check unit, min and max"),"bad");
@@ -549,18 +641,19 @@ const ACT={
   saveperms:async d=>{try{const perms={complete:$("#p_c").checked,reject:$("#p_r").checked};await F.updateDoc(F.doc(db,"users",d.id),{perms});S.users.find(x=>x.id===d.id).perms=perms;toast(L("تم الحفظ","Saved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   refok:async d=>{const r=S.refs.find(x=>x.id===d.id),amt=cfg().referralReward;try{const b=F.writeBatch(db);b.update(F.doc(db,"referrals",d.id),{status:"approved"});b.update(F.doc(db,"users",r.inviterUid),{balance:F.increment(amt)});
     b.set(F.doc(F.collection(db,"transactions")),{uid:r.inviterUid,username:r.inviterUsername,amount:amt,note:"مكافأة دعوة @"+r.username,by:S.user.uid,createdAt:F.serverTimestamp()});await b.commit();r.status="approved";refresh();toast(L("تم الاعتماد","Approved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
-  repdel:async d=>{try{await F.deleteDoc(F.doc(db,"reports",d.id));S.reports=S.reports.filter(x=>x.id!==d.id);refresh()}catch(e){toast(errMsg(e),"bad")}},
-  savecfg:async()=>{const tiles={};TILES.forEach((t,i)=>{tiles[t.id]={arN:val("t_ar_"+t.id),enN:val("t_en_"+t.id),hidden:$("#t_h_"+t.id).checked,order:parseInt(val("t_o_"+t.id))||i}});
+  repdel:async d=>{if(!(await ask(L("حذف هذه المحادثة؟","Delete this conversation?"))))return;
+    try{const m=await F.getDocs(F.collection(db,"reports",d.id,"msgs")),b=F.writeBatch(db);m.docs.forEach(x=>b.delete(F.doc(db,"reports",d.id,"msgs",x.id)));b.delete(F.doc(db,"reports",d.id));await b.commit()}catch(e){toast(errMsg(e),"bad")}},
+  savecfg:async()=>{const tiles={};allTiles().forEach((t,i)=>{tiles[t.id]={arN:val("t_ar_"+t.id),enN:val("t_en_"+t.id),hidden:$("#t_h_"+t.id).checked,order:parseInt(val("t_o_"+t.id))||i}});
     const c=cfg(),data={notice:val("s_notice"),rates:{asia:parseFloat(val("s_asia"))||1600,master:parseFloat(val("s_master"))||1},referralReward:toCents(val("s_reward")),
       links:{...c.links,dev:val("s_dev"),bot:val("s_bot"),store:val("s_store"),ig:val("s_ig"),tt:val("s_tt")},handles:{dev:val("s_devh"),bot:val("s_both"),ig:val("s_igh"),tt:val("s_tth")},tiles};
-    try{await F.setDoc(F.doc(db,"config","app"),data);toast(L("تم حفظ الإعدادات","Settings saved"),"ok")}catch(e){toast(errMsg(e),"bad")}}
+    try{await F.setDoc(F.doc(db,"config","app"),data,{merge:true});toast(L("تم حفظ الإعدادات","Settings saved"),"ok")}catch(e){toast(errMsg(e),"bad")}}
 };
 function readSvc(){const g=id=>$("#"+id);const sec=g("v_sec")?.value||"rashq";return{id:g("v_id")?.value||"",section:sec,group:(g("v_group")?.value||"").trim(),type:(g("v_type")?.value||"").trim(),name:val("v_name"),name_en:val("v_name_en"),price:toCents(val("v_price")),desc:val("v_desc"),guarantee:val("v_gar"),duration:val("v_dur"),order:parseInt(val("v_ord"))||0,active:g("v_act")?.checked??true,needInput:g("v_inp")?.checked??true,mode:g("v_mode")?.value||"fixed",unit:parseInt(val("v_unit"))||1000,min:parseInt(val("v_min"))||1,max:parseInt(val("v_max"))||10000}}
 function svcForm(s){const plat=s.section==="rashq"||s.section==="tamweel",groups=[...new Set(S.services.filter(x=>x.section===s.section).map(x=>x.group))],types=[...new Set(S.services.map(x=>x.type).filter(Boolean))];
   const f=(id,l,v,x="")=>`<div class="field"><label>${l}</label><input id="${id}" value="${esc(v??"")}" ${x}></div>`;
   modal(`<h3>${s.id?L("تعديل الخدمة","Edit service"):L("إضافة خدمة","Add service")}</h3><input type="hidden" id="v_id" value="${esc(s.id||"")}">
-  <div class="field"><label>${L("القسم","Section")}</label><select id="v_sec" data-in="svcsec">${Object.keys(SECS).map(k=>`<option value="${k}" ${s.section===k?"selected":""}>${L(SECS[k].ar,SECS[k].en)}</option>`).join("")}</select></div>
-  ${plat?`<div class="field"><label>${L("المنصة","Platform")}</label><select id="v_group">${PLATS.map(p=>`<option value="${p.id}" ${s.group===p.id?"selected":""}>${p.ar}</option>`).join("")}</select></div>${f("v_type",L("نوع الخدمة (متابعين، لايكات...)","Service type"),s.type,'list="dl_t"')}<datalist id="dl_t">${types.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`
+  <div class="field"><label>${L("القسم","Section")}</label><select id="v_sec" data-in="svcsec">${Object.keys(allSecs()).map(k=>`<option value="${k}" ${s.section===k?"selected":""}>${L(allSecs()[k].ar,allSecs()[k].en)}</option>`).join("")}</select></div>
+  ${plat?`<div class="field"><label>${L("المنصة","Platform")}</label><select id="v_group">${platAll().filter(p=>!(cfg().hiddenPlats||[]).includes(p.id)||p.id===s.group).map(p=>`<option value="${p.id}" ${s.group===p.id?"selected":""}>${p.ar}</option>`).join("")}</select></div>${f("v_type",L("نوع الخدمة (متابعين، لايكات...)","Service type"),s.type,'list="dl_t"')}<datalist id="dl_t">${types.map(t=>`<option value="${esc(t)}">`).join("")}</datalist>`
   :`${f("v_group",L("المجموعة (اسم اللعبة / البرنامج / المنصة)","Group (game / app / platform)"),s.group,'list="dl_g"')}<datalist id="dl_g">${groups.map(t=>`<option value="${esc(t)}">`).join("")}</datalist><input type="hidden" id="v_type" value="">`}
   ${f("v_name",L("اسم الباقة","Package name"),s.name)}${f("v_name_en",L("الاسم بالإنجليزية (اختياري)","English name (optional)"),s.name_en,'dir="ltr"')}<div class="field"><label>${L("نوع التسعير","Pricing")}</label><select id="v_mode" data-in="svcsec"><option value="qty" ${s.mode==="qty"?"selected":""}>${L("حسب الكمية (المستخدم يختار العدد)","By quantity (user picks amount)")}</option><option value="fixed" ${s.mode!=="qty"?"selected":""}>${L("باقة بسعر ثابت","Fixed-price package")}</option></select></div>
   ${f("v_price",s.mode==="qty"?L("السعر بالدولار لكل وحدة (مثال: 1 لكل 1000)","Price in $ per unit (e.g. 1 per 1000)"):L("سعر الباقة بالدولار","Package price in $"),s.price?money(s.price):"",'type="number" step="0.01" inputmode="decimal"')}
@@ -578,8 +671,10 @@ document.addEventListener("input",e=>{const t=e.target.dataset?.in;if(!t)return;
   if(t==="calc"){$("#calcOut").textContent="$"+((parseFloat(e.target.value)||0)/(cfg().rates.asia||1600)).toFixed(2)}
   if(t==="uq"){S.uq=e.target.value;const sel=e.target.selectionStart;const body=$("#aBody");if(body){body.innerHTML=A.users();const i=$("#f_uq");i.focus();i.setSelectionRange(sel,sel)}}
   if(t==="qty")updateQty();
+  if(t==="draft")S.draft=e.target.value;
   if(t==="svcsec")ACT.svcsec();
 });
+document.addEventListener("change",e=>{if(e.target.id==="f_photo"){pickPhoto(e.target.files[0]);e.target.value=""}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&top().n==="auth"&&e.target.tagName==="INPUT"){const b=document.querySelector(".auth .btn");b?.click()}});
 applyLook();render();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
