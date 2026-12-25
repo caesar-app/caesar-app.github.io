@@ -140,6 +140,21 @@ hr{border:0;height:1px;background:var(--line);margin:14px 0}
 .chatin textarea{flex:1;min-height:48px}
 .chatin .btn{width:auto;flex:none;padding:12px 18px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+.flame{display:block;width:100%;margin:0 0 18px;padding:14px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--fg,inherit);text-align:center;position:relative;overflow:hidden;font-weight:800;line-height:1.7}
+.flame .ft{display:block;position:relative;z-index:1}
+.flame.none{border-style:dashed}
+.roses{display:flex;justify-content:space-around;font-size:22px;line-height:1.3}
+.roses i{font-style:normal;display:inline-block;animation:rfloat 4s ease-in-out infinite;animation-delay:calc(var(--i)*.35s)}
+.roses.fresh i{animation:rbloom .9s cubic-bezier(.2,1.4,.4,1) backwards,rfloat 4s ease-in-out infinite;animation-delay:calc(var(--i)*.12s),calc(var(--i)*.35s + 1s)}
+.flame.lit{border-color:transparent;animation:fglow 14s ease-in-out infinite}
+.roses.lit i{animation:rfloat 4s ease-in-out infinite,rhue 12s ease-in-out infinite;animation-delay:calc(var(--i)*.35s),calc(var(--i)*-1.7s)}
+@keyframes rfloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
+@keyframes rbloom{from{transform:scale(0) rotate(-90deg);opacity:0}}
+@keyframes rhue{0%,100%{filter:drop-shadow(0 0 7px #7aa7ff) hue-rotate(0)}33%{filter:drop-shadow(0 0 9px #c49bff) hue-rotate(40deg)}66%{filter:drop-shadow(0 0 9px #ff9fc8) hue-rotate(-30deg)}}
+@keyframes fglow{0%,100%{background:linear-gradient(135deg,#1b2a55,#2c1f55);box-shadow:0 0 22px #5b7cff55}33%{background:linear-gradient(135deg,#2c1f55,#4a2150);box-shadow:0 0 26px #b07bff55}66%{background:linear-gradient(135deg,#4a2150,#1d3a4f);box-shadow:0 0 26px #ff8fbf55}}
+.flame.lit .ft{color:#fff}
+@media (prefers-reduced-motion:reduce){.roses i,.flame.lit{animation:none!important}}
 </style>
 </head>
 <body>
@@ -211,6 +226,11 @@ const TILES=[
   {id:"contact",ar:"مواقع تواصل المطور",en:"Contact the developer",ic:"chat",c:"#f5c542"}];
 const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar,en:t.en||t.ar,e:t.e||"⭐",c:t.c||"#38b6ff",custom:1}))];
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||navigator.standalone===true}catch(e){return false}};
+const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const myFlame=()=>S.myFlames.find(f=>f.day===dayKey());
+function flameBlock(){const f=myFlame(),st=f?(f.status==="lit"?"lit":"pend"):"none",rs=["🌹","🌷","🌹","🌸","🌹","🌷","🌹"];
+  const roses=st==="none"?"":`<div class="roses ${st}${S.flameFresh?" fresh":""}">${rs.map((r,i)=>`<i style="--i:${i}">${r}</i>`).join("")}</div>`;
+  return `<button class="flame ${st}" data-act="flame">${roses}<span class="ft">${L("اذا طلبتو طلب و ما كمل طلبكم يعني المطور مات","If you placed an order and it wasn't completed, it means the developer is dead")}</span>${roses}</button>`}
 const apkBtn=(m=12)=>isApp()?"":`<a class="btn green" style="margin:${m}px 0 0;text-decoration:none" href="RashqCaesar.apk" download>${ico("download")} ${L("تحميل البرنامج","Download the app")}</a>`;
 const IC={
   trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/>',
@@ -238,7 +258,7 @@ const hue=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))%360;re
 const AVATAR=`<svg viewBox="0 0 120 120" width="100%" height="100%"><circle cx="60" cy="52" r="26" fill="#f3b99a"/><path d="M34 46c0-18 14-26 28-24 12 1 22 9 22 22-8-3-14-9-16-14-5 7-18 13-34 16z" fill="#5a3320"/><circle cx="51" cy="54" r="2.6" fill="#2a1a12"/><circle cx="69" cy="54" r="2.6" fill="#2a1a12"/><path d="M52 64c4 4 12 4 16 0" stroke="#7a3b2a" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M14 122c0-22 20-32 46-32s46 10 46 32z" fill="#d8283a"/></svg>`;
 
 /* ============ الحالة ============ */
-const S={user:null,profile:null,cfg:DEFAULT_CFG,services:[],orders:[],allOrders:[],err:"",ready:false,filter:"all",aTab:"orders",aFilter:"pending",users:null,reports:null,myReports:[],allReports:[],chatMsgs:[],chatId:"",draft:"",refs:null,tx:null,rank:null};
+const S={user:null,profile:null,cfg:DEFAULT_CFG,services:[],orders:[],allOrders:[],err:"",ready:false,filter:"all",aTab:"orders",aFilter:"pending",users:null,reports:null,myReports:[],allReports:[],myFlames:[],allFlames:[],chatMsgs:[],chatId:"",draft:"",refs:null,tx:null,rank:null};
 let R=[{n:"home"}],U=[],adminOn=false,prefsApplied=false,chatUnsub=null;
 const isOwner=()=>!!S.user&&(S.user.email||"").toLowerCase()===OWNER&&S.user.emailVerified;
 const role=()=>S.profile?.role||"user";
@@ -274,7 +294,7 @@ const priceLabel=s=>isQty(s)?`$${money(s.price)} ${L("لكل","per")} ${s.unit}`
 const priceFor=(s,q)=>isQty(s)?Math.max(1,Math.floor((s.price*q+s.unit-1)/s.unit)):s.price;
 
 /* ============ مستمعات البيانات ============ */
-function stopAll(){U.forEach(f=>{try{f()}catch(e){}});U=[];adminOn=false;prefsApplied=false;S.ready=false;S.profile=null;S.orders=[];S.allOrders=[];S.myReports=[];S.allReports=[];if(chatUnsub){chatUnsub();chatUnsub=null}}
+function stopAll(){U.forEach(f=>{try{f()}catch(e){}});U=[];adminOn=false;prefsApplied=false;S.ready=false;S.profile=null;S.orders=[];S.allOrders=[];S.myReports=[];S.allReports=[];S.myFlames=[];S.allFlames=[];if(chatUnsub){chatUnsub();chatUnsub=null}}
 function permErr(e){if(e?.code==="permission-denied"){S.err="rules";render()}}
 function startData(u){
   const uid=u.uid;
@@ -289,6 +309,10 @@ function startData(u){
   U.push(F.onSnapshot(F.query(F.collection(db,"reports"),F.where("uid","==",uid)),s=>{
     if(!firstR)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.lastFrom==="admin"&&!(top().n==="chat"&&top().p?.id===ch.doc.id))toast(L("رد جديد من المطور","New reply from the developer"),"ok")});
     firstR=false;S.myReports=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort(byLast);refresh()},permErr));
+  let firstF=true;
+  U.push(F.onSnapshot(F.query(F.collection(db,"flames"),F.where("uid","==",uid)),s=>{
+    if(!firstF)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.status==="lit"&&r.day===dayKey())toast(L("🔥 اشتعلت ورودك لليوم","🔥 Your roses are lit for today"),"ok")});
+    firstF=false;S.myFlames=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));
   let firstO=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.where("uid","==",uid)),s=>{
     if(!firstO)s.docChanges().forEach(ch=>{if(ch.type==="modified"){const o=ch.doc.data(),x=STAT[o.status];if(x)toast(`${L("طلبك","Order")} #${ch.doc.id.slice(-6)}: ${L(x[0],x[1])}`,o.status==="completed"?"ok":o.status==="rejected"?"bad":"")}});
@@ -298,6 +322,9 @@ function listenAdmin(){
   if(isOwner()){let firstA=true;U.push(F.onSnapshot(F.collection(db,"reports"),s=>{
     if(!firstA)s.docChanges().forEach(ch=>{const r=ch.doc.data();if((ch.type==="added"||ch.type==="modified")&&(r.lastFrom||"user")==="user"&&r.uid!==S.user.uid&&!(top().n==="chat"&&top().p?.id===ch.doc.id))toast(L("رسالة جديدة من @","New message from @")+(r.username||""),"ok")});
     firstA=false;S.allReports=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort(byLast);refresh()},permErr))}
+  if(isOwner()){let firstW=true;U.push(F.onSnapshot(F.collection(db,"flames"),s=>{
+    if(!firstW)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="added"&&r.status==="pending"&&r.day===dayKey())toast("🌹 @"+(r.username||"")+" — "+L("اشعال","Ignite"),"ok")});
+    firstW=false;S.allFlames=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}))}
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.orderBy("createdAt","desc"),F.limit(150)),s=>{S.allOrders=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},permErr));
 }
 function refresh(){
@@ -365,7 +392,7 @@ SC.home=()=>{const c=cfg(),pr=S.profile,name=pr?.displayName||pr?.username||"";
   <button class="avatar" data-act="go" data-n="profile" aria-label="${L("ملفي","Profile")}"><span>${avatarIn(pr?.photo)}</span></button>
   <div style="text-align:center;font-weight:800;margin:-4px 0 10px">${esc(name)}</div>
   <button class="bal" data-act="tab" data-n="topup">${ico("wallet")}<span>${L("رصيد الحساب","Account balance")}: <span data-bind="bal">${money(pr?.balance)}</span> ${L("دولار","USD")}</span></button>
-  ${apkBtn(12)}
+  ${flameBlock()}
   <div class="sec-t">${L("الخدمات","Services")} ${ico("shield")}</div>
   <div class="grid">${tiles.map(t=>`<button class="tile" style="--c:${t.c}" data-act="tile" data-id="${t.id}">${t.e?`<span class="tic emo">${esc(t.e)}</span>`:`<span class="tic">${ico(t.ic)}</span>`}<span>${esc(lang==="ar"?(t.arN||t.ar):(t.enN||t.en))}</span>
   ${t.id==="rank"?`<span class="chips"><span class="chip" style="--c:#38b6ff">${L("مركز 1","Rank 1")}</span><span class="chip" style="--c:#f5b53d">${L("مركز 2","Rank 2")}</span><span class="chip" style="--c:#ff5566">${L("مركز 3","Rank 3")}</span></span>`:""}</button>`).join("")}</div>`};
@@ -459,7 +486,7 @@ SC.chat=p=>{const t=allThreads().find(x=>x.id===p.id)||{},adm=!!t.uid&&t.uid!==S
 
 /* ----- لوحة المطور ----- */
 SC.admin=()=>{const own=isOwner(),tabs=[["orders",L("الطلبات","Orders")]];
-  if(own)tabs.push(["services",L("الخدمات","Services")],["users",L("المستخدمون","Users")],["inbox",L("الدعوات والرسائل","Inbox")+(S.allReports.filter(unreadAdmin).length?` (${S.allReports.filter(unreadAdmin).length})`:"")],["settings",L("الإعدادات","Settings")]);
+  if(own)tabs.push(["services",L("الخدمات","Services")],["users",L("المستخدمون","Users")],["inbox",L("الدعوات والرسائل","Inbox")+((S.allReports.filter(unreadAdmin).length+S.allFlames.filter(f=>f.day===dayKey()&&f.status==="pending").length)?` (${S.allReports.filter(unreadAdmin).length+S.allFlames.filter(f=>f.day===dayKey()&&f.status==="pending").length})`:"")],["settings",L("الإعدادات","Settings")]);
   const t=own?S.aTab:"orders";
   return `${head(own?L("لوحة المطور","Developer panel"):L("لوحة المساعد","Assistant panel"),{back:1})}${warn()}<div class="tabs">${tabs.map(([k,n])=>`<button class="${t===k?"on":""}" data-act="atab" data-k="${k}">${n}</button>`).join("")}</div><div id="aBody">${A[t]()}</div>`};
 const A={};
@@ -478,7 +505,9 @@ A.users=()=>{if(!S.users){loadUsers();return `<div class="empty">…</div>`}
   const q=(S.uq||"").toLowerCase(),l=S.users.filter(u=>!q||(u.username||"").includes(q)||(u.email||"").toLowerCase().includes(q)).slice(0,40);
   return `<div class="field"><input id="f_uq" data-in="uq" placeholder="${L("بحث باسم المستخدم أو البريد","Search username or email")}" value="${esc(S.uq||"")}"></div><div class="list">${l.map(u=>`<button class="card row" data-act="userbox" data-id="${u.id}"><span class="grow"><b>${esc(u.displayName||u.username)}</b> <small>@${esc(u.username)}</small><br><small>${esc(u.email)}${u.role==="assistant"?" · "+L("مساعد","assistant"):""}</small></span><b class="price">$${money(u.balance)}</b></button>`).join("")||`<div class="empty">${L("لا نتائج","No results")}</div>`}</div>`};
 A.inbox=()=>{if(!S.refs){loadInbox();return `<div class="empty">…</div>`}
-  return `<div class="sec-t">${L("طلبات مكافأة الدعوات","Referral rewards")}</div><div class="list">${S.refs.filter(r=>r.status==="pending").map(r=>`<div class="card row"><span class="grow"><b>@${esc(r.username)}</b><br><small>${L("دعاه","invited by")} @${esc(r.inviterUsername)}</small></span><button class="btn sm" data-act="refok" data-id="${r.id}">${L("اعتماد","Approve")} $${money(cfg().referralReward)}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>
+  const fl=S.allFlames.filter(f=>f.day===dayKey());
+  return `<div class="sec-t">🌹 ${L("الورود اليوم","Today's roses")}</div><div class="list">${fl.map(f=>`<div class="card row"><span class="grow"><b>@${esc(f.username)}</b></span>${f.status==="lit"?`<span class="pill p-ok">🔥 ${L("مشتعل","Lit")}</span>`:`<button class="btn sm" data-act="flamelit" data-id="${f.id}">${L("اشعال","Ignite")}</button>`}</div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>
+  <div class="sec-t" style="margin-top:16px">${L("طلبات مكافأة الدعوات","Referral rewards")}</div><div class="list">${S.refs.filter(r=>r.status==="pending").map(r=>`<div class="card row"><span class="grow"><b>@${esc(r.username)}</b><br><small>${L("دعاه","invited by")} @${esc(r.inviterUsername)}</small></span><button class="btn sm" data-act="refok" data-id="${r.id}">${L("اعتماد","Approve")} $${money(cfg().referralReward)}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>
   <div class="sec-t" style="margin-top:16px">${L("البلاغات","Reports")}</div><div class="list">${S.allReports.map(r=>`<div class="card"><button class="row" style="width:100%;text-align:inherit" data-act="openchat" data-id="${r.id}"><span class="grow"><small>@${esc(r.username)} · ${fmtDate(r.lastAt||r.createdAt)}</small><br><b>${esc((r.text||"").slice(0,80))}</b></span>${unreadAdmin(r)?`<span class="pill p-ok">${L("جديد","New")}</span>`:""}</button><button class="btn sm bad" style="margin-top:8px" data-act="repdel" data-id="${r.id}">${L("حذف","Delete")}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>`};
 A.settings=()=>{const c=cfg(),lk=c.links,h=c.handles,f=(id,l,v,d)=>`<div class="field"><label>${l}</label><input id="${id}" value="${esc(v)}" ${d?'dir="ltr"':""}></div>`;
   return `<div class="card">${f("s_notice",L("إعلان يظهر في الرئيسية (اتركه فارغاً للإخفاء)","Home announcement (empty = hidden)"),c.notice)}
@@ -657,6 +686,10 @@ const ACT={
   saveperms:async d=>{try{const perms={complete:$("#p_c").checked,reject:$("#p_r").checked};await F.updateDoc(F.doc(db,"users",d.id),{perms});S.users.find(x=>x.id===d.id).perms=perms;toast(L("تم الحفظ","Saved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   refok:async d=>{const r=S.refs.find(x=>x.id===d.id),amt=cfg().referralReward;try{const b=F.writeBatch(db);b.update(F.doc(db,"referrals",d.id),{status:"approved"});b.update(F.doc(db,"users",r.inviterUid),{balance:F.increment(amt)});
     b.set(F.doc(F.collection(db,"transactions")),{uid:r.inviterUid,username:r.inviterUsername,amount:amt,note:"مكافأة دعوة @"+r.username,by:S.user.uid,createdAt:F.serverTimestamp()});await b.commit();r.status="approved";refresh();toast(L("تم الاعتماد","Approved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
+  flame:async()=>{if(myFlame()){toast(L("مرة وحدة باليوم فقط 🌹","Only once a day 🌹"));return}
+    const day=dayKey();S.flameFresh=true;setTimeout(()=>{S.flameFresh=false},2500);
+    try{await F.setDoc(F.doc(db,"flames",S.user.uid+"_"+day),{uid:S.user.uid,username:S.profile?.username||"",day,status:"pending",createdAt:F.serverTimestamp()});toast(L("وصلت رسالتك للمطور 🌹","Sent to the developer 🌹"),"ok")}catch(e){S.flameFresh=false;toast(errMsg(e),"bad")}},
+  flamelit:async d=>{try{await F.updateDoc(F.doc(db,"flames",d.id),{status:"lit",litAt:F.serverTimestamp()});toast("🔥","ok")}catch(e){toast(errMsg(e),"bad")}},
   repdel:async d=>{if(!(await ask(L("حذف هذه المحادثة؟","Delete this conversation?"))))return;
     try{const m=await F.getDocs(F.collection(db,"reports",d.id,"msgs")),b=F.writeBatch(db);m.docs.forEach(x=>b.delete(F.doc(db,"reports",d.id,"msgs",x.id)));b.delete(F.doc(db,"reports",d.id));await b.commit()}catch(e){toast(errMsg(e),"bad")}},
   savecfg:async()=>{const tiles={};allTiles().forEach((t,i)=>{tiles[t.id]={arN:val("t_ar_"+t.id),enN:val("t_en_"+t.id),hidden:$("#t_h_"+t.id).checked,order:parseInt(val("t_o_"+t.id))||i}});
