@@ -141,19 +141,40 @@ hr{border:0;height:1px;background:var(--line);margin:14px 0}
 .chatin .btn{width:auto;flex:none;padding:12px 18px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 
-.flame{display:block;width:100%;margin:0 0 18px;padding:14px 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--fg,inherit);text-align:center;position:relative;overflow:hidden;font-weight:800;line-height:1.7}
-.flame .ft{display:block;position:relative;z-index:1}
+.flame{display:flex;align-items:center;justify-content:center;width:100%;height:128px;margin:0 0 18px;padding:0 46px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:inherit;text-align:center;position:relative;font-weight:800;line-height:1.7;font-size:14px}
+.flame .ft{position:relative;z-index:1}
 .flame.none{border-style:dashed}
-.roses{display:flex;justify-content:space-around;font-size:22px;line-height:1.3}
-.roses i{font-style:normal;display:inline-block;animation:rfloat 4s ease-in-out infinite;animation-delay:calc(var(--i)*.35s)}
-.roses.fresh i{animation:rbloom .9s cubic-bezier(.2,1.4,.4,1) backwards,rfloat 4s ease-in-out infinite;animation-delay:calc(var(--i)*.12s),calc(var(--i)*.35s + 1s)}
+.flame svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.vb{fill:none;stroke:#2e5c47;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.vg{fill:none;stroke:#7dffc4;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 120;stroke-dashoffset:0;filter:drop-shadow(0 0 5px #5fffb0);animation:vhue 12s ease-in-out infinite}
+.lf{fill:#2e5c47}
+.lit .lf{fill:#4fd69b;filter:drop-shadow(0 0 3px #5fffb0)}
+.fl{transform-box:fill-box;transform-origin:center;filter:grayscale(.85) brightness(.55)}
+.lit .fl{animation:rhue 12s ease-in-out var(--h) infinite}
+.fx-grow .vb{stroke-dasharray:100 120;animation:vgrow 2s ease-out calc(0s - var(--el)) backwards}
+.fx-grow .fl{animation:fpop .6s ease-out calc(var(--p) - var(--el)) backwards}
+.fx-seq .vg{animation:vgrow 4.5s linear calc(1.5s - var(--el)) backwards,vhue 12s ease-in-out infinite}
+.fx-seq .lf{animation:lon .6s ease-out calc(var(--d) - var(--el)) backwards}
+.fx-seq .fl{animation:rhue 12s ease-in-out var(--h) infinite,fon .8s ease-out calc(var(--d) - var(--el)) backwards}
 .flame.lit{border-color:transparent;animation:fglow 14s ease-in-out infinite}
-.roses.lit i{animation:rfloat 4s ease-in-out infinite,rhue 12s ease-in-out infinite;animation-delay:calc(var(--i)*.35s),calc(var(--i)*-1.7s)}
-@keyframes rfloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-5px) rotate(4deg)}}
-@keyframes rbloom{from{transform:scale(0) rotate(-90deg);opacity:0}}
-@keyframes rhue{0%,100%{filter:drop-shadow(0 0 7px #7aa7ff) hue-rotate(0)}33%{filter:drop-shadow(0 0 9px #c49bff) hue-rotate(40deg)}66%{filter:drop-shadow(0 0 9px #ff9fc8) hue-rotate(-30deg)}}
-@keyframes fglow{0%,100%{background:linear-gradient(135deg,#1b2a55,#2c1f55);box-shadow:0 0 22px #5b7cff55}33%{background:linear-gradient(135deg,#2c1f55,#4a2150);box-shadow:0 0 26px #b07bff55}66%{background:linear-gradient(135deg,#4a2150,#1d3a4f);box-shadow:0 0 26px #ff8fbf55}}
 .flame.lit .ft{color:#fff}
+@keyframes vgrow{from{stroke-dashoffset:102}}
+@keyframes fpop{from{transform:scale(0)}}
+@keyframes fon{from{filter:grayscale(.85) brightness(.55);transform:scale(.7)}}
+@keyframes lon{from{fill:#2e5c47;filter:none}}
+@keyframes rhue{0%,100%{filter:drop-shadow(0 0 7px #7aa7ff) hue-rotate(0)}33%{filter:drop-shadow(0 0 9px #c49bff) hue-rotate(40deg)}66%{filter:drop-shadow(0 0 9px #ff9fc8) hue-rotate(-30deg)}}
+@keyframes vhue{0%,100%{filter:drop-shadow(0 0 5px #7aa7ff) hue-rotate(60deg)}50%{filter:drop-shadow(0 0 6px #ff9fc8) hue-rotate(150deg)}}
+@keyframes fglow{0%,100%{background:linear-gradient(135deg,#1b2a55,#2c1f55);box-shadow:0 0 22px #5b7cff55}33%{background:linear-gradient(135deg,#2c1f55,#4a2150);box-shadow:0 0 26px #b07bff55}66%{background:linear-gradient(135deg,#4a2150,#1d3a4f);box-shadow:0 0 26px #ff8fbf55}}
+.heartfx{position:fixed;inset:0;display:grid;place-items:center;z-index:9999;pointer-events:none;background:radial-gradient(circle,#0000,#0000)}
+.heartfx svg.hb{width:62vw;max-width:280px;filter:drop-shadow(0 0 22px #ff4d8d);animation:hpop 2.1s cubic-bezier(.2,1.2,.4,1) forwards}
+.heartfx .hp{fill:url(#hg);fill-opacity:0;stroke:#fff;stroke-width:2.5;stroke-dasharray:300;stroke-dashoffset:300;animation:hdraw .7s ease-out forwards,hfill .5s ease-out .55s forwards}
+.heartfx .sm{position:absolute;left:50%;top:50%;font-size:22px;opacity:0;animation:hfloat 1.8s ease-out forwards;animation-delay:calc(.5s + var(--k)*.08s)}
+@keyframes hdraw{to{stroke-dashoffset:0}}
+@keyframes hfill{to{fill-opacity:1;stroke-width:0}}
+@keyframes hpop{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}38%{transform:scale(1)}78%{transform:scale(1);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes hfloat{0%{opacity:0;transform:translate(0,0) scale(.4)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.1)}}
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,#aBody{-webkit-user-select:text;user-select:text}
 @media (prefers-reduced-motion:reduce){.roses i,.flame.lit{animation:none!important}}
 </style>
 </head>
@@ -228,9 +249,31 @@ const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||navigator.standalone===true}catch(e){return false}};
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const myFlame=()=>S.myFlames.find(f=>f.day===dayKey());
-function flameBlock(){const f=myFlame(),st=f?(f.status==="lit"?"lit":"pend"):"none",rs=["🌹","🌷","🌹","🌸","🌹","🌷","🌹"];
-  const roses=st==="none"?"":`<div class="roses ${st}${S.flameFresh?" fresh":""}">${rs.map((r,i)=>`<i style="--i:${i}">${r}</i>`).join("")}</div>`;
-  return `<button class="flame ${st}" data-act="flame">${roses}<span class="ft">${L("اذا طلبتو طلب و ما كمل طلبكم يعني المطور مات","If you placed an order and it wasn't completed, it means the developer is dead")}</span>${roses}</button>`}
+const VINE=(()=>{const x0=20,x1=340,y0=20,y1=108,cs=[[x0+14,y1],[x0,y1],[x0,y0],[x1,y0],[x1,y1],[130,y1]],pts=[];let acc=0;
+  for(let k=0;k<cs.length-1;k++){const[ax,ay]=cs[k],[bx,by]=cs[k+1],len=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.round(len/5)),nx=-(by-ay)/len,ny=(bx-ax)/len;
+    for(let i=k?1:0;i<=n;i++){const t=i/n,d=acc+len*t,w=Math.sin(d/7.5)*5;pts.push({x:ax+(bx-ax)*t+nx*w,y:ay+(by-ay)*t+ny*w,d,nx,ny,ax,ay,bx,by})}acc+=len}
+  pts.forEach(p=>p.f=p.d/acc);
+  const at=f=>pts.reduce((b,p)=>Math.abs(p.f-f)<Math.abs(b.f-f)?p:b,pts[0]),r1=n=>Math.round(n*10)/10;
+  const d="M"+pts.map(p=>r1(p.x)+" "+r1(p.y)).join("L");
+  const cols=["#ff5c93","#a77bff","#5f98ff","#ff86b4","#8f6bff"];
+  const fl=[.04,.13,.23,.33,.45,.55,.66,.77,.88,.97].map((f,i)=>{const p=at(f),sg=i%2?1:-1;return{f,x:r1(p.x+p.nx*7*sg),y:r1(p.y+p.ny*7*sg),open:i%3!==1,c:cols[i%5],i}});
+  const lv=[.085,.18,.28,.39,.5,.6,.71,.82,.93].map((f,i)=>{const p=at(f),sg=i%2?-1:1,a=Math.atan2(p.by-p.ay,p.bx-p.ax)*180/Math.PI+sg*55;return{f,x:r1(p.x+p.nx*6*sg),y:r1(p.y+p.ny*6*sg),a:Math.round(a)}});
+  return{d,fl,lv}})();
+function flameBlock(){const f=myFlame(),st=f?(f.status==="lit"?"lit":"pend"):"none";let fx="",el=0;
+  if(st==="lit"){const k="fs_"+S.user.uid+"_"+f.day;let seen=0;try{seen=localStorage.getItem(k)}catch(e){}
+    if(!seen&&(!S.fx||S.fx.k==="grow")){try{localStorage.setItem(k,"1")}catch(e){}S.fx={k:"seq",t:Date.now()};setTimeout(showHeart,200)}}
+  if(S.fx){el=(Date.now()-S.fx.t)/1000;if(el>(S.fx.k==="seq"?7.5:3))S.fx=null;else fx=" fx-"+S.fx.k}
+  let svg="";
+  if(st!=="none"){const V=VINE;
+    svg=`<svg viewBox="0 0 360 128" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path class="vb" pathLength="100" d="${V.d}"/>${st==="lit"?`<path class="vg" pathLength="100" d="${V.d}"/>`:""}
+    ${V.lv.map(l=>`<ellipse class="lf" style="--d:${(1.5+l.f*4.5).toFixed(2)}s" cx="${l.x}" cy="${l.y}" rx="6" ry="2.8" transform="rotate(${l.a} ${l.x} ${l.y})"/>`).join("")}
+    ${V.fl.map(o=>{const fm=o.open?[0,1,2,3,4].map(k=>`<ellipse cx="0" cy="-6" rx="4.6" ry="7" fill="${o.c}" transform="rotate(${k*72})"/>`).join("")+`<circle r="3" fill="#ffe27a"/>`:`<ellipse cx="0" cy="-2" rx="4" ry="7" fill="${o.c}"/><path d="M-5 5 Q0 -1 5 5 Q0 3 -5 5Z" fill="#4fd69b"/>`;
+      return `<g transform="translate(${o.x} ${o.y})"><g class="fl" style="--d:${(1.5+o.f*4.5).toFixed(2)}s;--p:${(o.f*2).toFixed(2)}s;--h:-${(o.i*1.7).toFixed(1)}s">${fm}</g></g>`}).join("")}</svg>`}
+  return `<button class="flame ${st}${fx}" style="--el:${el.toFixed(2)}s" data-act="flame">${svg}<span class="ft">${L("اذا دستو على الكلام و ما شغلت الورد يعني اني متت","If you tapped this and I didn't light the flowers, it means I'm dead")}</span></button>`}
+function showHeart(){if(document.querySelector(".heartfx"))return;const d=document.createElement("div");d.className="heartfx";
+  d.innerHTML=`<svg class="hb" viewBox="-4 -4 108 98"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset="1" stop-color="#ff2d6f"/></linearGradient></defs><path class="hp" d="M50 85C10 55 0 35 0 22 0 8 12 0 25 0 36 0 45 6 50 15 55 6 64 0 75 0 88 0 100 8 100 22 100 35 90 55 50 85Z"/></svg>`+
+  Array.from({length:9},(_,k)=>`<span class="sm" style="--k:${k};--x:${Math.round(Math.cos(k*2.4)*130)}px;--y:${-60-Math.round(Math.abs(Math.sin(k*1.7))*150)}px">${["💗","💖","🌸","💜"][k%4]}</span>`).join("");
+  document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}
 const apkBtn=(m=12)=>isApp()?"":`<a class="btn green" style="margin:${m}px 0 0;text-decoration:none" href="RashqCaesar.apk" download>${ico("download")} ${L("تحميل البرنامج","Download the app")}</a>`;
 const IC={
   trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4"/>',
@@ -309,10 +352,8 @@ function startData(u){
   U.push(F.onSnapshot(F.query(F.collection(db,"reports"),F.where("uid","==",uid)),s=>{
     if(!firstR)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.lastFrom==="admin"&&!(top().n==="chat"&&top().p?.id===ch.doc.id))toast(L("رد جديد من المطور","New reply from the developer"),"ok")});
     firstR=false;S.myReports=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort(byLast);refresh()},permErr));
-  let firstF=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"flames"),F.where("uid","==",uid)),s=>{
-    if(!firstF)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.status==="lit"&&r.day===dayKey())toast(L("🔥 اشتعلت ورودك لليوم","🔥 Your roses are lit for today"),"ok")});
-    firstF=false;S.myFlames=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));
+    S.myFlames=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));
   let firstO=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.where("uid","==",uid)),s=>{
     if(!firstO)s.docChanges().forEach(ch=>{if(ch.type==="modified"){const o=ch.doc.data(),x=STAT[o.status];if(x)toast(`${L("طلبك","Order")} #${ch.doc.id.slice(-6)}: ${L(x[0],x[1])}`,o.status==="completed"?"ok":o.status==="rejected"?"bad":"")}});
@@ -332,6 +373,15 @@ function refresh(){
   if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$("#app").contains(a)){document.querySelectorAll("[data-bind=bal]").forEach(e=>e.textContent=money(S.profile?.balance));return}
   render();
 }
+addEventListener("contextmenu",e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()});
+if(isApp()){try{history.replaceState({b:0},"");history.pushState({b:1},"")}catch(e){}
+  let armed=false,tm=0;const rearm=()=>{armed=false;clearTimeout(tm);try{history.pushState({b:1},"")}catch(e){}};
+  addEventListener("popstate",()=>{
+    if($("#modal").innerHTML){closeModal();rearm();return}
+    if(R.length>1){back();rearm();return}
+    if(top().n!=="home"){R=[{n:"home"}];render();scrollTo(0,0);rearm();return}
+    armed=true;toast(L("اضغط مرتين متتاليتين للخروج من البرنامج","Press back twice to exit the app"));tm=setTimeout(rearm,2200)});
+  addEventListener("click",()=>{if(armed)rearm()},true)}
 F.onAuthStateChanged(auth,async u=>{stopAll();S.user=u;S.err="";if(!u){R=[{n:"auth",p:{mode:"login"}}];render();return}
   if((u.email||"").toLowerCase()===OWNER){try{await u.reload();await u.getIdToken(true)}catch(e){}}
   startData(u);render()});
@@ -687,8 +737,8 @@ const ACT={
   refok:async d=>{const r=S.refs.find(x=>x.id===d.id),amt=cfg().referralReward;try{const b=F.writeBatch(db);b.update(F.doc(db,"referrals",d.id),{status:"approved"});b.update(F.doc(db,"users",r.inviterUid),{balance:F.increment(amt)});
     b.set(F.doc(F.collection(db,"transactions")),{uid:r.inviterUid,username:r.inviterUsername,amount:amt,note:"مكافأة دعوة @"+r.username,by:S.user.uid,createdAt:F.serverTimestamp()});await b.commit();r.status="approved";refresh();toast(L("تم الاعتماد","Approved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   flame:async()=>{if(myFlame()){toast(L("مرة وحدة باليوم فقط 🌹","Only once a day 🌹"));return}
-    const day=dayKey();S.flameFresh=true;setTimeout(()=>{S.flameFresh=false},2500);
-    try{await F.setDoc(F.doc(db,"flames",S.user.uid+"_"+day),{uid:S.user.uid,username:S.profile?.username||"",day,status:"pending",createdAt:F.serverTimestamp()});toast(L("وصلت رسالتك للمطور 🌹","Sent to the developer 🌹"),"ok")}catch(e){S.flameFresh=false;toast(errMsg(e),"bad")}},
+    const day=dayKey();S.fx={k:"grow",t:Date.now()};
+    try{await F.setDoc(F.doc(db,"flames",S.user.uid+"_"+day),{uid:S.user.uid,username:S.profile?.username||"",day,status:"pending",createdAt:F.serverTimestamp()});toast(L("وصلت رسالتك للمطور 🌹","Sent to the developer 🌹"),"ok")}catch(e){S.fx=null;toast(errMsg(e),"bad")}},
   flamelit:async d=>{try{await F.updateDoc(F.doc(db,"flames",d.id),{status:"lit",litAt:F.serverTimestamp()});toast("🔥","ok")}catch(e){toast(errMsg(e),"bad")}},
   repdel:async d=>{if(!(await ask(L("حذف هذه المحادثة؟","Delete this conversation?"))))return;
     try{const m=await F.getDocs(F.collection(db,"reports",d.id,"msgs")),b=F.writeBatch(db);m.docs.forEach(x=>b.delete(F.doc(db,"reports",d.id,"msgs",x.id)));b.delete(F.doc(db,"reports",d.id));await b.commit()}catch(e){toast(errMsg(e),"bad")}},
