@@ -167,25 +167,35 @@ hr{border:0;height:1px;background:var(--line);margin:14px 0}
 .eg{fill:none;stroke:#4fd69b;stroke-width:2.6;stroke-linecap:round;stroke-dasharray:100 120;filter:drop-shadow(0 0 4px #5fffb0)}
 .fx-seq .eg{animation:vgrow 1.9s ease-out calc(6.15s - var(--el)) backwards}
 .fx-seq .lf{animation:fpop .5s ease-out calc(6.5s - var(--el)) backwards}
-.ly{transform-box:fill-box;transform-origin:center;animation:lglow 5s ease-in-out var(--h) infinite}
-.fx-seq .ly{animation:lglow 5s ease-in-out var(--h) infinite,lbloom 1s cubic-bezier(.2,1.3,.4,1) calc(var(--d) - var(--el)) backwards}
+.ly{transform-box:fill-box;transform-origin:center;animation:lglow 7s ease-in-out var(--h) infinite}
+.fx-seq .ly{animation:lglow 7s ease-in-out var(--h) infinite,lbloom 1s cubic-bezier(.2,1.3,.4,1) calc(var(--d) - var(--el)) backwards}
 @keyframes vgrow{from{stroke-dashoffset:102}}
 @keyframes fpop{from{transform:scale(0)}}
 @keyframes bon{from{filter:grayscale(.85) brightness(.55)}}
 @keyframes bpop{to{transform:scale(2.6);opacity:0}}
 @keyframes hfade{to{opacity:0}}
 @keyframes lbloom{from{transform:scale(0) rotate(-140deg);opacity:0}}
-@keyframes lglow{0%,100%{filter:drop-shadow(0 0 5px currentColor) brightness(1)}50%{filter:drop-shadow(0 0 11px currentColor) brightness(1.25)}}
+@keyframes lglow{0%,100%{filter:drop-shadow(0 0 3px #ff5c93) brightness(.95)}20%{filter:drop-shadow(0 0 15px #ffd36a) brightness(1.35)}40%{filter:drop-shadow(0 0 4px #5fd0ff) brightness(.95)}60%{filter:drop-shadow(0 0 16px #a77bff) brightness(1.4)}80%{filter:drop-shadow(0 0 4px #7dffc4) brightness(.95)}}
 @keyframes blob{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(14%,9%) scale(1.18)}}
 @keyframes bgon{from{opacity:.12}}
 @keyframes bsh{0%,100%{box-shadow:0 0 26px #ff3a2a55}33%{box-shadow:0 0 28px #ff8a1f55}66%{box-shadow:0 0 28px #2a6bff55}}
-.bfl{position:fixed;left:0;top:0;z-index:9997;pointer-events:none;animation:bfly var(--T) ease-in-out forwards}
-.bfl svg{width:72px;height:58px;overflow:visible;filter:drop-shadow(0 0 9px #3fc8ff) drop-shadow(0 0 20px #2a6bff)}
+.bfl{position:fixed;left:0;top:0;width:92px;height:78px;display:grid;place-items:center;z-index:9997;touch-action:none;will-change:transform}
+#bfw{position:fixed;inset:0;z-index:9997;pointer-events:none}
+.bfl svg{width:72px;height:58px;overflow:visible;filter:drop-shadow(0 0 9px #3fc8ff) drop-shadow(0 0 20px #2a6bff);pointer-events:none}
 .bfl .wl,.bfl .wr{transform-box:view-box;transform-origin:0 0;animation:flap .22s ease-in-out infinite alternate}
 .bfl .wr{transform:scaleX(-1);animation-name:flapr}
+.bfl.sit .wl,.bfl.sit .wr{animation-duration:.85s}
+.bfl.held svg{filter:drop-shadow(0 0 12px #fff) brightness(1.3)}
+.bfl.dead svg{filter:grayscale(.6) brightness(.6)}
+.bfl.dead .wl{animation:none;transform:scaleX(.45) rotate(-12deg)}
+.bfl.dead .wr{animation:none;transform:scaleX(-.45) rotate(12deg)}
 @keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.18)}}
 @keyframes flapr{from{transform:scaleX(-1)}to{transform:scaleX(-.18)}}
-@keyframes bfly{0%{transform:translate(var(--x0),var(--y0)) rotate(var(--r0));opacity:0}8%{opacity:1}25%{transform:translate(var(--x1),var(--y1)) rotate(var(--r1))}50%{transform:translate(var(--x2),var(--y2)) rotate(var(--r2))}75%{transform:translate(var(--x3),var(--y3)) rotate(var(--r3))}92%{opacity:1}100%{transform:translate(var(--x4),var(--y4)) rotate(var(--r4));opacity:0}}
+.splat{position:fixed;width:100px;height:130px;z-index:9996;pointer-events:none;animation:splat 7s ease-out forwards}
+.splat svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #0008)}
+.splat .dr{transform-box:fill-box;transform-origin:50% 0;animation:drip 4.5s ease-in forwards}
+@keyframes drip{from{transform:scaleY(.15)}to{transform:scaleY(1.25)}}
+@keyframes splat{0%{transform:scale(.3);opacity:0}4%{transform:scale(1.12);opacity:.96}9%{transform:scale(1)}65%{opacity:.85}100%{opacity:0;transform:translateY(22px)}}
 .heartfx{position:fixed;inset:0;display:grid;place-items:center;z-index:9999;pointer-events:none;background:radial-gradient(circle,#0000,#0000)}
 .heartfx svg.hb{width:62vw;max-width:280px;filter:drop-shadow(0 0 22px #ff4d8d);animation:hpop 2.1s cubic-bezier(.2,1.2,.4,1) forwards}
 .heartfx .hp{fill:url(#hg);fill-opacity:0;stroke:#fff;stroke-width:2.5;stroke-dasharray:300;stroke-dashoffset:300;animation:hdraw .7s ease-out forwards,hfill .5s ease-out .55s forwards}
@@ -203,6 +213,7 @@ input,textarea,select,#aBody{-webkit-user-select:text;user-select:text}
 <div id="app"><main style="padding:48px 20px;text-align:center;font-family:system-ui,sans-serif;color:#8f93a3"><h1 style="font-size:22px;color:#c9ccd8">رشق سيزر - RASHQ CAESAR</h1><p>رشق متابعين ولايكات ومشاهدات، تمويل، شحن ألعاب وبرامج، وأرقام. جارٍ التحميل...</p></main></div>
 <div id="modal"></div>
 <div id="toast"></div>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js">
 <script type="module">
 /* ============ إعدادات المشروع ============ */
 const FIREBASE_CONFIG = {
@@ -222,16 +233,9 @@ const DEFAULT_CFG = {
 
 /* ============ تحميل Firebase ============ */
 const $ = s => document.querySelector(s);
-let F;
-try{
-  const b="https://www.gstatic.com/firebasejs/10.14.1/";
-  const [a,au,fs]=await Promise.all([import(b+"firebase-app.js"),import(b+"firebase-auth.js"),import(b+"firebase-firestore.js")]);
-  F={...a,...au,...fs};
-}catch(e){
-  $("#app").innerHTML='<div class="empty" style="padding-top:30vh"><b>تعذر الاتصال بالإنترنت</b><br>تأكد من الاتصال ثم أعد فتح التطبيق.</div>';
-  throw e;
-}
-const fbApp=F.initializeApp(FIREBASE_CONFIG), auth=F.getAuth(fbApp), db=F.getFirestore(fbApp);
+let F,fbApp,auth,db;
+const FBV="https://www.gstatic.com/firebasejs/10.14.1/";
+const FP=Promise.all([import(FBV+"firebase-app.js"),import(FBV+"firebase-auth.js"),import(FBV+"firebase-firestore.js")]);FP.catch(()=>{});
 
 /* ============ ثوابت وأدوات ============ */
 let lang=localStorage.getItem("lang")||"ar", theme=localStorage.getItem("theme")||"dark";
@@ -311,11 +315,11 @@ function flameSVG(st,seq,grow){const G=GEO;let back="",front="";
     const sel=fr=>[...hb.filter((_,i)=>G.seg[i].fr===fr),...hg.filter((_,i)=>G.seg[i].fr===fr)].join("");
     back+=`<g class="hx">${sel(false)}${lf(false)}${bd(false)}</g>`;front+=`<g class="hx">${sel(true)}${lf(true)}${bd(true)}</g>`}
   if(st==="lit"){
-    back+=`<g class="ed"><path class="eg" pathLength="100" d="${G.ed}"/>${G.el.map(l=>`<ellipse class="lf" cx="${l.x}" cy="${l.y}" rx="6" ry="2.6" transform="rotate(${l.a} ${l.x} ${l.y})"/>`).join("")}${G.ly.map(o=>`<g transform="translate(${o.x} ${o.y}) scale(${o.s})"><use class="ly" href="#lily" style="color:${o.c};--d:${(6.6+o.i*.22).toFixed(2)}s;--h:-${(o.i*.9).toFixed(1)}s"/></g>`).join("")}</g>`}
+    back+=`<g class="ed"><path class="eg" pathLength="100" d="${G.ed}"/>${G.el.map(l=>`<ellipse class="lf" cx="${l.x}" cy="${l.y}" rx="6" ry="2.6" transform="rotate(${l.a} ${l.x} ${l.y})"/>`).join("")}${G.ly.map(o=>`<g transform="translate(${o.x} ${o.y}) scale(${o.s})"><use class="ly" href="#lily" style="color:${o.c};--d:${(6.6+o.i*.22).toFixed(2)}s;--h:-${(o.i*.6).toFixed(1)}s"/></g>`).join("")}</g>`}
   return `<svg class="fs back" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${back}</svg><svg class="fs front" viewBox="0 0 360 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${front}</svg>`}
-function flameBlock(){const f=myFlame(),st=f?(f.status==="lit"?"lit":"pend"):"none";let fx="",el=0;
-  if(st==="lit"){const k="fs_"+S.user.uid+"_"+f.day;let seen=0;try{seen=localStorage.getItem(k)}catch(e){}
-    if(!seen&&(!S.fx||S.fx.k==="grow")){try{localStorage.setItem(k,"1")}catch(e){}S.fx={k:"seq",t:Date.now()};setTimeout(showHeart,200);fxStart(S.fx.t)}}
+function flameBlock(){const f=myFlame(),st=f?(f.status==="lit"&&!f.pending?"lit":"pend"):"none";let fx="",el=0;
+  if(st==="lit"){const k="fs_"+S.user.uid+"_"+f.day+"_"+(f.litAt?.seconds||0);let seen=0;try{seen=localStorage.getItem(k)}catch(e){}
+    if(!seen&&(!S.fx||S.fx.k==="grow"||S.fx.key!==k)){try{localStorage.setItem(k,"1")}catch(e){}S.fx={k:"seq",t:Date.now(),key:k};setTimeout(showHeart,200);fxStart(S.fx.t)}}
   if(S.fx){el=(Date.now()-S.fx.t)/1000;if(el>(S.fx.k==="seq"?16:3))S.fx=null;else fx=" fx-"+S.fx.k}
   const seq=fx===" fx-seq";
   return `<button class="flame ${st}${fx}" style="--el:${el.toFixed(2)}s" data-act="flame"><div class="bgfx"><i></i><i></i><i></i></div>${st==="none"?"":flameSVG(st,seq)}<span class="ft">${L("اذا دستو على الكلام و ما شغلت الورد يعني اني متت","If you tapped this and I didn't light the flowers, it means I'm dead")}</span></button>`}
@@ -349,15 +353,58 @@ function fxLoop(){if(!FXE.on)return;const el=(Date.now()-FXE.t0)/1000,cx=FXE.cx,
     cx.globalAlpha=1}
   if(el>16&&!P.length){FXE.on=false;cx.clearRect(0,0,W,H);return}
   requestAnimationFrame(fxLoop)}
-function flyButterflies(){if(document.querySelector(".bfl"))return;const W=innerWidth,H=innerHeight,bf=`<svg viewBox="-50 -40 100 80"><defs><radialGradient id="bw" cx=".15" cy=".4" r=".9"><stop offset="0" stop-color="#d9fbff"/><stop offset=".35" stop-color="#3fc8ff"/><stop offset="1" stop-color="#1b3fd0"/></radialGradient></defs>
-  <g class="wl"><path d="M-1 -3C-14 -36-46 -36-47 -14-47 -2-22 3-1 2Z" fill="url(#bw)" stroke="#0a1a66" stroke-width="1.2"/><path d="M-1 2C-18 3-36 15-27 31-19 37-6 23-1 10Z" fill="url(#bw)" stroke="#0a1a66" stroke-width="1.2"/></g>
-  <g class="wr"><path d="M-1 -3C-14 -36-46 -36-47 -14-47 -2-22 3-1 2Z" fill="url(#bw)" stroke="#0a1a66" stroke-width="1.2"/><path d="M-1 2C-18 3-36 15-27 31-19 37-6 23-1 10Z" fill="url(#bw)" stroke="#0a1a66" stroke-width="1.2"/></g>
+SND.crunch=function(){const c=this.init();if(!c)return;const n=c.currentTime;
+  for(let k=0;k<9;k++){const t=n+k*.032+Math.random()*.02,s=this.nz(.04),b=c.createBiquadFilter(),g=c.createGain();b.type="bandpass";b.frequency.value=700+Math.random()*3300;b.Q.value=3;g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);s.connect(b);b.connect(g);g.connect(c.destination);s.start(t);s.stop(t+.04)}
+  const o=c.createOscillator(),g=c.createGain();o.type="triangle";o.frequency.setValueAtTime(190,n);o.frequency.exponentialRampToValueAtTime(55,n+.14);g.gain.setValueAtTime(.5,n);g.gain.exponentialRampToValueAtTime(.001,n+.16);o.connect(g);g.connect(c.destination);o.start(n);o.stop(n+.18)};
+SND.hurt=function(){const c=this.init();if(!c)return;const n=c.currentTime,o=c.createOscillator(),f=c.createBiquadFilter(),g=c.createGain();
+  o.type="sawtooth";o.frequency.setValueAtTime(260,n);o.frequency.exponentialRampToValueAtTime(120,n+.17);f.type="lowpass";f.frequency.setValueAtTime(1100,n);f.frequency.exponentialRampToValueAtTime(350,n+.17);
+  g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(.5,n+.02);g.gain.exponentialRampToValueAtTime(.001,n+.2);o.connect(f);f.connect(g);g.connect(c.destination);o.start(n);o.stop(n+.22);
+  const t=n+.15,s=this.nz(.08),b=c.createBiquadFilter(),sg=c.createGain();b.type="bandpass";b.frequency.value=2200;sg.gain.setValueAtTime(.4,t);sg.gain.exponentialRampToValueAtTime(.001,t+.08);s.connect(b);b.connect(sg);sg.connect(c.destination);s.start(t);s.stop(t+.09);
+  const o2=c.createOscillator(),g2=c.createGain();o2.frequency.setValueAtTime(900,t);o2.frequency.exponentialRampToValueAtTime(220,t+.1);g2.gain.setValueAtTime(.3,t);g2.gain.exponentialRampToValueAtTime(.001,t+.11);o2.connect(g2);g2.connect(c.destination);o2.start(t);o2.stop(t+.12)};
+const BFS=i=>`<svg viewBox="-50 -40 100 80"><defs><radialGradient id="bw${i}" cx=".15" cy=".4" r=".9"><stop offset="0" stop-color="#d9fbff"/><stop offset=".35" stop-color="#3fc8ff"/><stop offset="1" stop-color="#1b3fd0"/></radialGradient></defs>
+  ${["wl","wr"].map(w=>`<g class="${w}"><path d="M-1 -3C-14 -36-46 -36-47 -14-47 -2-22 3-1 2Z" fill="url(#bw${i})" stroke="#0a1a66" stroke-width="1.2"/><path d="M-1 2C-18 3-36 15-27 31-19 37-6 23-1 10Z" fill="url(#bw${i})" stroke="#0a1a66" stroke-width="1.2"/></g>`).join("")}
   <ellipse cx="0" cy="0" rx="2" ry="11" fill="#0a1a44"/><path d="M0 -10Q-5 -22-10 -24M0 -10Q5 -22 10 -24" stroke="#0a1a44" fill="none"/></svg>`;
-  const L0=document.createElement("div");for(let i=0;i<5;i++){const d=document.createElement("div");d.className="bfl";const side=i%2?1:0,rp=()=>[rnd(0.05,.9)*W,rnd(.08,.85)*H];
-    const p=[[side?W+60:-80,rnd(.1,.8)*H],rp(),rp(),rp(),[side?-80:W+60,rnd(.1,.8)*H]];
-    p.forEach((q,k)=>{d.style.setProperty("--x"+k,Math.round(q[0])+"px");d.style.setProperty("--y"+k,Math.round(q[1])+"px");d.style.setProperty("--r"+k,Math.round(rnd(-25,25))+"deg")});
-    d.style.setProperty("--T",rnd(8,11)+"s");d.style.animationDelay=(i*.45)+"s";d.style.animationFillMode="both";d.innerHTML=bf.replace(/id="bw"/,'id="bw'+i+'"').replace(/url\(#bw\)/g,"url(#bw"+i+")");L0.appendChild(d)}
-  L0.className="bflw";document.body.appendChild(L0);setTimeout(()=>L0.remove(),13000)}
+const BF={on:false,L:[],t0:0,touch:null,hold:null,raf:0,last:0,bound:false,end:false};
+function splat(x,y){const d=document.createElement("div");d.className="splat";d.style.left=(x-50)+"px";d.style.top=(y-50)+"px";
+  d.innerHTML=`<svg viewBox="0 0 100 130"><g fill="#6fd13a" stroke="#3f9a1f" stroke-width="2"><path d="M50 18c14-4 26 6 28 18 12 2 18 14 8 24 6 10-2 22-14 20-6 10-22 12-30 2-12 4-24-6-18-18-10-8-6-22 8-24 0-12 8-20 18-22z"/><circle cx="14" cy="30" r="5"/><circle cx="88" cy="22" r="4"/><circle cx="92" cy="74" r="4"/><circle cx="8" cy="66" r="3"/></g><g fill="#6fd13a" stroke="#3f9a1f" stroke-width="1.5"><rect class="dr" x="38" y="70" width="8" height="40" rx="4"/><rect class="dr" style="animation-delay:.5s" x="58" y="70" width="7" height="28" rx="3.5"/></g><ellipse cx="42" cy="40" rx="8" ry="5" fill="#fff" opacity=".4"/></svg>`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),7200)}
+function bfCrush(o){if(BF.hold!==o||o.mode!=="held")return;BF.hold=null;o.mode="crushed";o.mt=0;o.vy=-140;o.vr=rnd(-260,260);o.gt=0;SND.crunch();try{navigator.vibrate&&navigator.vibrate(45)}catch(e){}}
+function bfTap(o){BF.hold=null;SND.hurt();splat(o.x,o.y);o.mode="flee";o.mt=0;const W=innerWidth;o.dir=o.x>W/2?1:-1;o.vx=o.dir*400;o.vy=-250}
+function bfDown(o,e){if(!["pair","pass","goto","sit","follow"].includes(o.mode))return;e.preventDefault();e.stopPropagation();o.mode="held";o.mt=0;BF.hold=o;clearTimeout(BF.ht);BF.ht=setTimeout(()=>bfCrush(o),450);
+  const up=()=>{removeEventListener("pointerup",up);removeEventListener("pointercancel",up);clearTimeout(BF.ht);if(BF.hold===o&&o.mode==="held")bfTap(o)};addEventListener("pointerup",up);addEventListener("pointercancel",up)}
+function flyButterflies(){if(BF.on)return;BF.on=true;BF.end=false;BF.t0=Date.now();BF.last=performance.now();
+  const w=document.createElement("div");w.id="bfw";document.body.appendChild(w);const W=innerWidth,H=innerHeight;BF.L=[];BF.pc={x:-60,y:H*.38,dir:1,ph:0};
+  for(let i=0;i<6;i++){const el=document.createElement("div");el.className="bfl";el.innerHTML=BFS(i);w.appendChild(el);const side=i%2?1:-1;
+    const o={el,i,x:side>0?W+60+i*40:-60-i*40,y:rnd(.12,.8)*H,dir:-side,sp:rnd(70,115),base:rnd(.12,.8)*H,amp:rnd(14,40),fq:rnd(1.2,2.4),ph:rnd(0,6),mode:i<2?"pair":"pass",mt:0,rot:0,alive:true};
+    el.addEventListener("pointerdown",e=>bfDown(o,e));BF.L.push(o)}
+  if(!BF.bound){BF.bound=true;const tp=e=>{const t=e.touches&&e.touches[0];return t?{x:t.clientX,y:t.clientY}:null};
+    addEventListener("touchstart",e=>{if(!BF.on)return;if(e.target.closest&&e.target.closest(".bfl"))return;const p=tp(e);if(!p)return;BF.touch=p;let best=null,bd=1e9;
+      for(const o of BF.L){if(!o.alive||!["pair","pass","goto","sit","follow"].includes(o.mode))continue;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd){bd=d;best=o}}if(best){best.mode="follow";best.mt=0;best.lg=0}},{passive:true});
+    addEventListener("touchmove",e=>{if(BF.touch){const p=tp(e);if(p)BF.touch=p}},{passive:true});
+    addEventListener("touchend",()=>{BF.touch=null},{passive:true});addEventListener("touchcancel",()=>{BF.touch=null},{passive:true})}
+  BF.raf=requestAnimationFrame(bfLoop)}
+function bfLoop(now){if(!BF.on)return;const dt=Math.min(.05,(now-BF.last)/1000);BF.last=now;const t=(Date.now()-BF.t0)/1000,W=innerWidth,H=innerHeight,pc=BF.pc;
+  pc.x+=pc.dir*55*dt;if(pc.x<-70)pc.dir=1;if(pc.x>W+70)pc.dir=-1;pc.ph+=dt;pc.y=H*.38+Math.sin(pc.ph*.7)*H*.2;
+  if(t>90&&!BF.end){BF.end=true;BF.L.forEach(o=>{if(o.alive&&o.mode!=="crushed"){o.mode="leave";o.dir=o.x>W/2?1:-1}})}
+  let alive=0;
+  for(const o of BF.L){if(!o.alive)continue;alive++;o.mt+=dt;o.ph+=dt;
+    switch(o.mode){
+      case"pair":{const a=o.ph*3+(o.i?Math.PI:0),k=Math.min(1,dt*5);o.x+=(pc.x+Math.cos(a)*38-o.x)*k;o.y+=(pc.y+Math.sin(a*1.3)*26-o.y)*k;o.dir=Math.cos(a)>0?-1:1;break}
+      case"pass":{o.x+=o.dir*o.sp*dt;o.y=o.base+Math.sin(o.ph*o.fq)*o.amp;if(o.x<-70&&o.dir<0){o.dir=1;o.base=rnd(.1,.85)*H}else if(o.x>W+70&&o.dir>0){o.dir=-1;o.base=rnd(.1,.85)*H}
+        if(o.i>=4&&o.mt>6+o.i&&o.x>40&&o.x<W-40&&!BF.end){const n=document.querySelectorAll(".ly").length;if(n){o.li=(Math.random()*n)|0;o.mode="goto";o.mt=0}}break}
+      case"goto":{const l=document.querySelectorAll(".ly")[o.li];if(!l){o.mode="pass";o.base=o.y;break}const r=l.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2,k=Math.min(1,dt*1.6);o.x+=(tx-o.x)*k;o.y+=(ty-o.y)*k;o.dir=tx>o.x?1:-1;if(Math.hypot(tx-o.x,ty-o.y)<8){o.mode="sit";o.mt=0}break}
+      case"sit":{const l=document.querySelectorAll(".ly")[o.li];if(l){const r=l.getBoundingClientRect();o.x=r.left+r.width/2;o.y=r.top+r.height/2-4}if(o.mt>4+o.i%3){o.mode="pass";o.mt=0;o.base=o.y;o.dir=Math.random()<.5?1:-1}break}
+      case"follow":{if(BF.touch){const k=Math.min(1,dt*4.5);o.x+=(BF.touch.x-o.x)*k+Math.sin(o.ph*9)*.7;o.y+=(BF.touch.y-28-o.y)*k+Math.cos(o.ph*7)*.7;o.dir=BF.touch.x>o.x?1:-1;o.lg=0}else{o.lg=(o.lg||0)+dt;if(o.lg>.9){o.mode="pass";o.base=o.y;o.mt=0;o.dir=Math.random()<.5?1:-1}}break}
+      case"held":{o.jx=Math.sin(o.ph*70)*2.5;break}
+      case"flee":{o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.mt>2.2||o.x<-80||o.x>W+80||o.y<-80){o.mode="pass";o.mt=0;o.dir=-o.dir;o.x=o.dir>0?-60:W+60;o.base=rnd(.1,.8)*H}break}
+      case"crushed":{o.vy+=900*dt;o.y+=o.vy*dt;o.rot+=o.vr*dt;if(o.y>H-34){o.y=H-34;o.vy=0;o.vr=0}if(o.mt>3.4){o.alive=false;o.el.remove()}break}
+      case"leave":{o.x+=o.dir*320*dt;if(o.x<-90||o.x>W+90){o.alive=false;o.el.remove()}break}}
+    if(!o.alive)continue;
+    const cr=o.mode==="crushed",sit=o.mode==="sit",rot=cr?o.rot:o.mode==="flee"?(o.dir>0?28:-28):Math.sin(o.ph*3)*8+(o.dir>0?8:-8);
+    o.el.style.transform=`translate(${Math.round(o.x+(o.mode==="held"?o.jx:0)-46)}px,${Math.round(o.y-39)}px) rotate(${rot.toFixed(1)}deg) scale(${sit?.8:1})`;
+    o.el.classList.toggle("sit",sit);o.el.classList.toggle("dead",cr);o.el.classList.toggle("held",o.mode==="held")}
+  if(!alive){BF.on=false;const w=document.getElementById("bfw");if(w)w.remove();return}
+  BF.raf=requestAnimationFrame(bfLoop)}
 document.body.insertAdjacentHTML("beforeend",FX_DEFS);
 const apkBtn=(m=12)=>isApp()?"":`<a class="btn green" style="margin:${m}px 0 0;text-decoration:none" href="RashqCaesar.apk" download>${ico("download")} ${L("تحميل البرنامج","Download the app")}</a>`;
 const IC={
@@ -428,6 +475,7 @@ function startData(u){
   const uid=u.uid;
   U.push(F.onSnapshot(F.doc(db,"users",uid),d=>{
     const first=!S.ready;S.ready=true;S.profile=d.exists()?d.data():null;
+    if(S.profile)try{localStorage.setItem("rc_boot",JSON.stringify({uid,email:u.email,ev:u.emailVerified,profile:S.profile}))}catch(e){}
     if(S.profile?.prefs&&!prefsApplied){prefsApplied=true;const p=S.profile.prefs;if(p.theme)theme=p.theme;if(p.lang)lang=p.lang;localStorage.setItem("theme",theme);localStorage.setItem("lang",lang);applyLook()}
     if(isStaff()&&!adminOn){adminOn=true;listenAdmin()}
     if(first)R=[{n:"home"}];refresh()},permErr));
@@ -438,7 +486,7 @@ function startData(u){
     if(!firstR)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.lastFrom==="admin"&&!(top().n==="chat"&&top().p?.id===ch.doc.id))toast(L("رد جديد من المطور","New reply from the developer"),"ok")});
     firstR=false;S.myReports=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort(byLast);refresh()},permErr));
   U.push(F.onSnapshot(F.query(F.collection(db,"flames"),F.where("uid","==",uid)),s=>{
-    S.myFlames=s.docs.map(d=>({id:d.id,...d.data()}));refresh()},()=>{}));
+    S.myFlames=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"}),pending:d.metadata?.hasPendingWrites}));refresh()},()=>{}));
   let firstO=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.where("uid","==",uid)),s=>{
     if(!firstO)s.docChanges().forEach(ch=>{if(ch.type==="modified"){const o=ch.doc.data(),x=STAT[o.status];if(x)toast(`${L("طلبك","Order")} #${ch.doc.id.slice(-6)}: ${L(x[0],x[1])}`,o.status==="completed"?"ok":o.status==="rejected"?"bad":"")}});
@@ -467,9 +515,10 @@ if(isApp()){try{history.replaceState({b:0},"");history.pushState({b:1},"")}catch
     if(top().n!=="home"){R=[{n:"home"}];render();scrollTo(0,0);rearm();return}
     armed=true;toast(L("اضغط مرتين متتاليتين للخروج من البرنامج","Press back twice to exit the app"));tm=setTimeout(rearm,2200)});
   addEventListener("click",()=>{if(armed)rearm()},true)}
-F.onAuthStateChanged(auth,async u=>{stopAll();S.user=u;S.err="";if(!u){R=[{n:"auth",p:{mode:"login"}}];render();return}
+function startAuth(){F.onAuthStateChanged(auth,async u=>{const keep=S.boot&&u&&u.uid===S.boot.uid,pf=S.profile;stopAll();S.user=u;S.err="";S.boot=null;if(keep){S.profile=pf;S.ready=true}
+  if(!u){try{localStorage.removeItem("rc_boot")}catch(e){}R=[{n:"auth",p:{mode:"login"}}];render();return}
   if((u.email||"").toLowerCase()===OWNER){try{await u.reload();await u.getIdToken(true)}catch(e){}}
-  startData(u);render()});
+  startData(u);render()})}
 
 /* ============ مساعدات: الدعم والصور والإعدادات ============ */
 const lastSec=r=>(r.lastAt||r.createdAt)?.seconds||9e9;
@@ -641,7 +690,7 @@ A.users=()=>{if(!S.users){loadUsers();return `<div class="empty">…</div>`}
   return `<div class="field"><input id="f_uq" data-in="uq" placeholder="${L("بحث باسم المستخدم أو البريد","Search username or email")}" value="${esc(S.uq||"")}"></div><div class="list">${l.map(u=>`<button class="card row" data-act="userbox" data-id="${u.id}"><span class="grow"><b>${esc(u.displayName||u.username)}</b> <small>@${esc(u.username)}</small><br><small>${esc(u.email)}${u.role==="assistant"?" · "+L("مساعد","assistant"):""}</small></span><b class="price">$${money(u.balance)}</b></button>`).join("")||`<div class="empty">${L("لا نتائج","No results")}</div>`}</div>`};
 A.inbox=()=>{if(!S.refs){loadInbox();return `<div class="empty">…</div>`}
   const fl=S.allFlames.filter(f=>f.day===dayKey());
-  return `<div class="sec-t">🌹 ${L("الورود اليوم","Today's roses")}</div><div class="list">${fl.map(f=>`<div class="card row"><span class="grow"><b>@${esc(f.username)}</b></span>${f.status==="lit"?`<span class="pill p-ok">🔥 ${L("مشتعل","Lit")}</span>`:`<button class="btn sm" data-act="flamelit" data-id="${f.id}">${L("اشعال","Ignite")}</button>`}</div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>
+  return `<div class="sec-t">🌹 ${L("الورود اليوم","Today's roses")}</div><div class="list">${fl.map(f=>`<div class="card row"><span class="grow"><b>@${esc(f.username)}</b></span>${f.status==="lit"?`<span class="pill p-ok">🔥</span><button class="btn sm sec" data-act="flamelit" data-id="${f.id}">${L("إعادة","Replay")}</button>`:`<button class="btn sm" data-act="flamelit" data-id="${f.id}">${L("اشعال","Ignite")}</button>`}</div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>
   <div class="sec-t" style="margin-top:16px">${L("طلبات مكافأة الدعوات","Referral rewards")}</div><div class="list">${S.refs.filter(r=>r.status==="pending").map(r=>`<div class="card row"><span class="grow"><b>@${esc(r.username)}</b><br><small>${L("دعاه","invited by")} @${esc(r.inviterUsername)}</small></span><button class="btn sm" data-act="refok" data-id="${r.id}">${L("اعتماد","Approve")} $${money(cfg().referralReward)}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>
   <div class="sec-t" style="margin-top:16px">${L("البلاغات","Reports")}</div><div class="list">${S.allReports.map(r=>`<div class="card"><button class="row" style="width:100%;text-align:inherit" data-act="openchat" data-id="${r.id}"><span class="grow"><small>@${esc(r.username)} · ${fmtDate(r.lastAt||r.createdAt)}</small><br><b>${esc((r.text||"").slice(0,80))}</b></span>${unreadAdmin(r)?`<span class="pill p-ok">${L("جديد","New")}</span>`:""}</button><button class="btn sm bad" style="margin-top:8px" data-act="repdel" data-id="${r.id}">${L("حذف","Delete")}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>`};
 A.settings=()=>{const c=cfg(),lk=c.links,h=c.handles,f=(id,l,v,d)=>`<div class="field"><label>${l}</label><input id="${id}" value="${esc(v)}" ${d?'dir="ltr"':""}></div>`;
@@ -860,7 +909,13 @@ document.addEventListener("input",e=>{const t=e.target.dataset?.in;if(!t)return;
 });
 document.addEventListener("change",e=>{if(e.target.id==="f_photo"){pickPhoto(e.target.files[0]);e.target.value=""}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&top().n==="auth"&&e.target.tagName==="INPUT"){const b=document.querySelector(".auth .btn");b?.click()}});
-applyLook();render();
+(function instantBoot(){let b=null;try{b=JSON.parse(localStorage.getItem("rc_boot")||"null")}catch(e){}
+  if(b&&b.uid&&b.profile){S.boot=b;S.user={uid:b.uid,email:b.email,emailVerified:!!b.ev,boot:true};S.profile=b.profile;S.ready=true;R=[{n:"home"}]}
+  else $("#app").innerHTML="";
+  applyLook();if(b&&b.uid)render()})();
+try{const[a,au,fs]=await FP;F={...a,...au,...fs};fbApp=F.initializeApp(FIREBASE_CONFIG);auth=F.getAuth(fbApp);db=F.getFirestore(fbApp)}
+catch(e){$("#app").innerHTML='<div class="empty" style="padding-top:30vh"><b>تعذر الاتصال بالإنترنت</b><br>تأكد من الاتصال ثم أعد فتح التطبيق.</div>';throw e}
+startAuth();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 </body>

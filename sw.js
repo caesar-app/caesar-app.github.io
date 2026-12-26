@@ -1,7 +1,19 @@
-// Service worker بسيط: يجعل التطبيق قابلاً للتثبيت، ولا يخزّن شيئاً حتى تبقى التحديثات فورية.
+// Service worker: يخزّن ملفات Firebase الثابتة (نسخة محددة) حتى يفتح البرنامج بسرعة، وكل شي ثاني يمر مباشرة فتبقى التحديثات فورية.
+const C = "fb-10.14.1";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request));
+  const r = e.request;
+  if (r.method !== "GET") return;
+  if (r.url.startsWith("https://www.gstatic.com/firebasejs/10.14.1/")) {
+    e.respondWith(caches.open(C).then(async c => {
+      const hit = await c.match(r);
+      if (hit) return hit;
+      const res = await fetch(r);
+      if (res && res.ok) c.put(r, res.clone());
+      return res;
+    }));
+    return;
+  }
+  e.respondWith(fetch(r));
 });
