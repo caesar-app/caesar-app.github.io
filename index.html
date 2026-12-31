@@ -274,9 +274,9 @@ const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||navigator.standalone===true}catch(e){return false}};
 const NTFY="rc-b1f2087705fd12";
 const ntfyTopic=()=>(cfg().ntfy||NTFY).trim();
-const APP_V="v7";
+const APP_V="v8";
 const ntfySend=(topic,title,message,tags)=>{const q=new URLSearchParams({title,message,priority:"4",tags:tags||"bell"});return new Promise(ok=>{const i=new Image();i.onload=i.onerror=()=>ok();i.src="https://ntfy.sh/"+encodeURIComponent(topic)+"/publish?"+q.toString()+"&_="+Date.now();setTimeout(ok,4000)})};
-function pushDev(title,message,tags){if(isOwner()||!S.user)return;try{ntfySend(ntfyTopic(),title,message,tags).catch(()=>{})}catch(e){}}
+function pushDev(title,message,tags){if(!S.user)return;try{ntfySend(ntfyTopic(),title,message,tags).catch(()=>{})}catch(e){}}
 function localNotify(title,body){try{if(!document.hidden||!("Notification" in window)||Notification.permission!=="granted")return;navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(title,{body,tag:"rc",renotify:true,dir:"rtl",lang:"ar"}))}catch(e){}}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const myFlame=()=>S.myFlames.find(f=>f.day===dayKey());
