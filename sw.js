@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
     }));
     return;
   }
-  e.respondWith(fetch(r));
+  e.respondWith(fetch(r, r.mode === "navigate" ? { cache: "reload" } : undefined));
 });
 self.addEventListener("notificationclick", e => {
   e.notification.close();
