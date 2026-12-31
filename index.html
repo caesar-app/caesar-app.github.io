@@ -274,7 +274,8 @@ const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||navigator.standalone===true}catch(e){return false}};
 const NTFY="rc-b1f2087705fd12";
 const ntfyTopic=()=>(cfg().ntfy||NTFY).trim();
-function pushDev(title,message,tags){if(isOwner()||!S.user)return;try{fetch("https://ntfy.sh",{method:"POST",keepalive:true,body:JSON.stringify({topic:ntfyTopic(),title,message,priority:4,tags:[tags||"bell"]})}).catch(()=>{})}catch(e){}}
+const ntfySend=(topic,title,message,tags)=>{const q=new URLSearchParams({title,message,priority:"4",tags:tags||"bell"});return fetch("https://ntfy.sh/"+encodeURIComponent(topic)+"/publish?"+q.toString(),{mode:"no-cors",keepalive:true})};
+function pushDev(title,message,tags){if(isOwner()||!S.user)return;try{ntfySend(ntfyTopic(),title,message,tags).catch(()=>{})}catch(e){}}
 function localNotify(title,body){try{if(!document.hidden||!("Notification" in window)||Notification.permission!=="granted")return;navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(title,{body,tag:"rc",renotify:true,dir:"rtl",lang:"ar"}))}catch(e){}}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const myFlame=()=>S.myFlames.find(f=>f.day===dayKey());
@@ -775,7 +776,7 @@ const ACT={
     b.set(F.doc(F.collection(db,"reports",ref.id,"msgs")),{from:"user",text:t,createdAt:F.serverTimestamp()});await b.commit();pushDev("📩 بلاغ جديد","@"+S.profile.username+": "+t.slice(0,120),"envelope");closeModal();go("chat",{id:ref.id})}catch(e){toast(errMsg(e),"bad")}},
   sendmsg:async d=>{const text=val("f_msg");if(!text)return;const t=allThreads().find(x=>x.id===d.id);if(!t)return;const from=isOwner()&&t.uid!==S.user.uid?"admin":"user";
     try{const b=F.writeBatch(db);b.set(F.doc(F.collection(db,"reports",d.id,"msgs")),{from,text,createdAt:F.serverTimestamp()});b.update(F.doc(db,"reports",d.id),{lastAt:F.serverTimestamp(),lastFrom:from});await b.commit();if(from==="user")pushDev("💬 رسالة جديدة","@"+(S.profile?.username||"")+": "+text.slice(0,120),"speech_balloon");S.draft="";const i=$("#f_msg");if(i)i.value=""}catch(e){toast(errMsg(e),"bad")}},
-  ntfytest:async()=>{try{await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:(val("s_ntfy")||NTFY).trim(),title:"✅ اختبار",message:"إذا وصلك هذا الإشعار فكل شي شغال",priority:4,tags:["white_check_mark"]})});toast(L("تم الإرسال، شوف هاتفك","Sent, check your phone"),"ok")}catch(e){toast(L("فشل الإرسال","Failed"),"bad")}},
+  ntfytest:async()=>{try{await ntfySend((val("s_ntfy")||NTFY).trim(),"✅ اختبار","إذا وصلك هذا الإشعار فكل شي شغال","white_check_mark");toast(L("تم الإرسال، شوف هاتفك","Sent, check your phone"),"ok")}catch(e){toast(L("فشل الإرسال","Failed"),"bad")}},
   notifon:async()=>{try{if(!("Notification" in window))return toast(L("جهازك لا يدعم الإشعارات","Not supported"),"bad");const r=await Notification.requestPermission();toast(r==="granted"?L("تم تفعيل الإشعارات 🔔","Notifications on 🔔"):L("لم يتم التفعيل","Not enabled"),r==="granted"?"ok":"bad");refresh()}catch(e){toast(errMsg(e),"bad")}},
   photo:()=>$("#f_photo")?.click(),
   photodel:async()=>{try{const b=F.writeBatch(db);b.update(F.doc(db,"users",S.user.uid),{photo:F.deleteField()});b.update(F.doc(db,"publicProfiles",S.user.uid),{photo:F.deleteField()});await b.commit();toast(L("تم حذف الصورة","Photo removed"),"ok")}catch(e){toast(errMsg(e),"bad")}},
