@@ -274,10 +274,11 @@ const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||navigator.standalone===true}catch(e){return false}};
 const NTFY="rc-b1f2087705fd12";
 const ntfyTopic=()=>(cfg().ntfy||NTFY).trim();
-const APP_V="v10";
+const APP_V="v11";
 const BOOTK=isApp()?"rc_boot_app":"rc_boot";
-const ntfySend=async(topic,title,message,tags)=>{const q=new URLSearchParams({title,priority:"4",tags:tags||"bell"}),u="https://ntfy.sh/"+encodeURIComponent(topic)+"?"+q.toString();
-  const r=await fetch(u,{method:"POST",body:message,keepalive:true});if(!r.ok)throw new Error("ntfy "+r.status);return r.json().catch(()=>({}))};
+const ntfySend=(topic,title,message,tags)=>new Promise(ok=>{const q=new URLSearchParams({title,message,priority:"4",tags:tags||"bell",_:String(Date.now())}),f=document.createElement("iframe");
+  f.style.cssText="position:fixed;width:0;height:0;border:0;opacity:0;pointer-events:none";f.setAttribute("aria-hidden","true");f.src="https://ntfy.sh/"+encodeURIComponent(topic)+"/publish?"+q.toString();
+  f.onload=()=>ok({});document.body.appendChild(f);setTimeout(()=>{f.remove();ok({})},6000)});
 function pushDev(title,message,tags){if(!S.user)return;try{ntfySend(ntfyTopic(),title,message,tags).catch(()=>{})}catch(e){}}
 function localNotify(title,body){try{if(!document.hidden||!("Notification" in window)||Notification.permission!=="granted")return;navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(title,{body,tag:"rc",renotify:true,dir:"rtl",lang:"ar"}))}catch(e){}}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
@@ -779,7 +780,12 @@ const ACT={
     b.set(F.doc(F.collection(db,"reports",ref.id,"msgs")),{from:"user",text:t,createdAt:F.serverTimestamp()});await b.commit();pushDev("📩 بلاغ جديد","@"+S.profile.username+": "+t.slice(0,120),"envelope");closeModal();go("chat",{id:ref.id})}catch(e){toast(errMsg(e),"bad")}},
   sendmsg:async d=>{const text=val("f_msg");if(!text)return;const t=allThreads().find(x=>x.id===d.id);if(!t)return;const from=isOwner()&&t.uid!==S.user.uid?"admin":"user";
     try{const b=F.writeBatch(db);b.set(F.doc(F.collection(db,"reports",d.id,"msgs")),{from,text,createdAt:F.serverTimestamp()});b.update(F.doc(db,"reports",d.id),{lastAt:F.serverTimestamp(),lastFrom:from});await b.commit();if(from==="user")pushDev("💬 رسالة جديدة","@"+(S.profile?.username||"")+": "+text.slice(0,120),"speech_balloon");S.draft="";const i=$("#f_msg");if(i)i.value=""}catch(e){toast(errMsg(e),"bad")}},
-  ntfytest:async()=>{try{const r=await ntfySend((val("s_ntfy")||NTFY).trim(),"✅ اختبار","إذا وصلك هذا الإشعار فكل شي شغال","white_check_mark");toast(L("تم الإرسال ✓ ","Sent ✓ ")+(r.id||""),"ok")}catch(e){toast(L("فشل: ","Failed: ")+(e.message||e),"bad")}},
+  ntfytest:async()=>{try{await ntfySend((val("s_ntfy")||NTFY).trim(),"✅ اختبار","إذا وصلك هذا الإشعار فكل شي شغال","white_check_mark");toast(L("تم الإرسال، شوف هاتفك","Sent, check your phone"),"ok")}catch(e){toast(L("فشل","Failed"),"bad")}},
+    try{res.push("A:"+navigator.sendBeacon(base+"?title=Test-A&tags=a",new Blob(["Method A beacon"],{type:"text/plain"})))}catch(e){res.push("A:err")}
+    try{const i=new Image();i.src=base+"/publish?title=Test-B&message=Method+B+image&tags=b&_="+Date.now();res.push("B:ok")}catch(e){res.push("B:err")}
+    try{const f=document.createElement("iframe");f.style.display="none";f.src=base+"/publish?title=Test-C&message=Method+C+iframe&tags=c&_="+Date.now();document.body.appendChild(f);setTimeout(()=>f.remove(),6000);res.push("C:ok")}catch(e){res.push("C:err")}
+    try{await fetch(base+"?title=Test-D&tags=d",{method:"POST",body:"Method D fetch"});res.push("D:ok")}catch(e){res.push("D:"+(e.message||"err"))}
+    toast(res.join("  "),"ok")},
   notifon:async()=>{try{if(!("Notification" in window))return toast(L("جهازك لا يدعم الإشعارات","Not supported"),"bad");const r=await Notification.requestPermission();toast(r==="granted"?L("تم تفعيل الإشعارات 🔔","Notifications on 🔔"):L("لم يتم التفعيل","Not enabled"),r==="granted"?"ok":"bad");refresh()}catch(e){toast(errMsg(e),"bad")}},
   photo:()=>$("#f_photo")?.click(),
   photodel:async()=>{try{const b=F.writeBatch(db);b.update(F.doc(db,"users",S.user.uid),{photo:F.deleteField()});b.update(F.doc(db,"publicProfiles",S.user.uid),{photo:F.deleteField()});await b.commit();toast(L("تم حذف الصورة","Photo removed"),"ok")}catch(e){toast(errMsg(e),"bad")}},
