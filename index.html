@@ -274,7 +274,8 @@ const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||navigator.standalone===true}catch(e){return false}};
 const NTFY="rc-b1f2087705fd12";
 const ntfyTopic=()=>(cfg().ntfy||NTFY).trim();
-const APP_V="v8";
+const APP_V="v9";
+const BOOTK=isApp()?"rc_boot_app":"rc_boot";
 const ntfySend=(topic,title,message,tags)=>{const q=new URLSearchParams({title,message,priority:"4",tags:tags||"bell"});return new Promise(ok=>{const i=new Image();i.onload=i.onerror=()=>ok();i.src="https://ntfy.sh/"+encodeURIComponent(topic)+"/publish?"+q.toString()+"&_="+Date.now();setTimeout(ok,4000)})};
 function pushDev(title,message,tags){if(!S.user)return;try{ntfySend(ntfyTopic(),title,message,tags).catch(()=>{})}catch(e){}}
 function localNotify(title,body){try{if(!document.hidden||!("Notification" in window)||Notification.permission!=="granted")return;navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(title,{body,tag:"rc",renotify:true,dir:"rtl",lang:"ar"}))}catch(e){}}
@@ -481,7 +482,7 @@ function startData(u){
   const uid=u.uid;
   U.push(F.onSnapshot(F.doc(db,"users",uid),d=>{
     const first=!S.ready;S.ready=true;S.profile=d.exists()?d.data():null;
-    if(S.profile)try{localStorage.setItem("rc_boot",JSON.stringify({uid,email:u.email,ev:u.emailVerified,profile:S.profile}))}catch(e){}
+    if(S.profile)try{localStorage.setItem(BOOTK,JSON.stringify({uid,email:u.email,ev:u.emailVerified,profile:S.profile}))}catch(e){}
     if(S.profile?.prefs&&!prefsApplied){prefsApplied=true;const p=S.profile.prefs;if(p.theme)theme=p.theme;if(p.lang)lang=p.lang;localStorage.setItem("theme",theme);localStorage.setItem("lang",lang);applyLook()}
     if(isStaff()&&!adminOn){adminOn=true;listenAdmin()}
     if(first)R=[{n:"home"}];refresh()},permErr));
@@ -522,7 +523,7 @@ if(isApp()){try{history.replaceState({b:0},"");history.pushState({b:1},"")}catch
     armed=true;toast(L("اضغط مرتين متتاليتين للخروج من البرنامج","Press back twice to exit the app"));tm=setTimeout(rearm,2200)});
   addEventListener("click",()=>{if(armed)rearm()},true)}
 function startAuth(){F.onAuthStateChanged(auth,async u=>{const keep=S.boot&&u&&u.uid===S.boot.uid,pf=S.profile;stopAll();S.user=u;S.err="";S.boot=null;if(keep){S.profile=pf;S.ready=true}
-  if(!u){try{localStorage.removeItem("rc_boot")}catch(e){}R=[{n:"auth",p:{mode:"login"}}];render();return}
+  if(!u){try{localStorage.removeItem(BOOTK)}catch(e){}R=[{n:"auth",p:{mode:"login"}}];render();return}
   if((u.email||"").toLowerCase()===OWNER){try{await u.reload();await u.getIdToken(true)}catch(e){}}
   startData(u);render()})}
 
@@ -920,11 +921,11 @@ document.addEventListener("input",e=>{const t=e.target.dataset?.in;if(!t)return;
 });
 document.addEventListener("change",e=>{if(e.target.id==="f_photo"){pickPhoto(e.target.files[0]);e.target.value=""}});
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&top().n==="auth"&&e.target.tagName==="INPUT"){const b=document.querySelector(".auth .btn");b?.click()}});
-(function instantBoot(){let b=null;try{b=JSON.parse(localStorage.getItem("rc_boot")||"null")}catch(e){}
+(function instantBoot(){let b=null;try{b=JSON.parse(localStorage.getItem(BOOTK)||"null")}catch(e){}
   if(b&&b.uid&&b.profile){S.boot=b;S.user={uid:b.uid,email:b.email,emailVerified:!!b.ev,boot:true};S.profile=b.profile;S.ready=true;R=[{n:"home"}]}
   else $("#app").innerHTML="";
   applyLook();if(b&&b.uid)render()})();
-try{const[a,au,fs]=await FP;F={...a,...au,...fs};fbApp=F.initializeApp(FIREBASE_CONFIG);auth=F.getAuth(fbApp);db=F.getFirestore(fbApp)}
+try{const[a,au,fs]=await FP;F={...a,...au,...fs};fbApp=isApp()?F.initializeApp(FIREBASE_CONFIG,"twa"):F.initializeApp(FIREBASE_CONFIG);auth=F.getAuth(fbApp);db=F.getFirestore(fbApp)}
 catch(e){$("#app").innerHTML='<div class="empty" style="padding-top:30vh"><b>تعذر الاتصال بالإنترنت</b><br>تأكد من الاتصال ثم أعد فتح التطبيق.</div>';throw e}
 startAuth();
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
