@@ -272,6 +272,10 @@ const TILES=[
   {id:"contact",ar:"مواقع تواصل المطور",en:"Contact the developer",ic:"chat",c:"#f5c542"}];
 const allTiles=()=>[...TILES,...(S.cfg.customTiles||[]).map(t=>({id:t.id,ar:t.ar,en:t.en||t.ar,e:t.e||"⭐",c:t.c||"#38b6ff",custom:1}))];
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||document.referrer.startsWith("android-app://")||navigator.standalone===true}catch(e){return false}};
+const NTFY="rc-b1f2087705fd12";
+const ntfyTopic=()=>(cfg().ntfy||NTFY).trim();
+function pushDev(title,message,tags){if(isOwner()||!S.user)return;try{fetch("https://ntfy.sh",{method:"POST",keepalive:true,body:JSON.stringify({topic:ntfyTopic(),title,message,priority:4,tags:[tags||"bell"]})}).catch(()=>{})}catch(e){}}
+function localNotify(title,body){try{if(!document.hidden||!("Notification" in window)||Notification.permission!=="granted")return;navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(title,{body,tag:"rc",renotify:true,dir:"rtl",lang:"ar"}))}catch(e){}}
 const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const myFlame=()=>S.myFlames.find(f=>f.day===dayKey());
 function showHeart(){if(document.querySelector(".heartfx"))return;const d=document.createElement("div");d.className="heartfx";
@@ -483,13 +487,13 @@ function startData(u){
   U.push(F.onSnapshot(F.doc(db,"config","app"),d=>{const c=d.exists()?d.data():{};S.cfg={...DEFAULT_CFG,...c,links:{...DEFAULT_CFG.links,...c.links},handles:{...DEFAULT_CFG.handles,...c.handles},rates:{...DEFAULT_CFG.rates,...c.rates},tiles:c.tiles||{},customTiles:c.customTiles||[],customPlats:c.customPlats||[],hiddenPlats:c.hiddenPlats||[]};refresh()},permErr));
   let firstR=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"reports"),F.where("uid","==",uid)),s=>{
-    if(!firstR)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.lastFrom==="admin"&&!(top().n==="chat"&&top().p?.id===ch.doc.id))toast(L("رد جديد من المطور","New reply from the developer"),"ok")});
+    if(!firstR)s.docChanges().forEach(ch=>{const r=ch.doc.data();if(ch.type==="modified"&&r.lastFrom==="admin"&&!(top().n==="chat"&&top().p?.id===ch.doc.id)){localNotify("💬 رد جديد من المطور","");toast(L("رد جديد من المطور","New reply from the developer"),"ok")}});
     firstR=false;S.myReports=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"})})).sort(byLast);refresh()},permErr));
   U.push(F.onSnapshot(F.query(F.collection(db,"flames"),F.where("uid","==",uid)),s=>{
     S.myFlames=s.docs.map(d=>({id:d.id,...d.data({serverTimestamps:"estimate"}),pending:d.metadata?.hasPendingWrites}));refresh()},()=>{}));
   let firstO=true;
   U.push(F.onSnapshot(F.query(F.collection(db,"orders"),F.where("uid","==",uid)),s=>{
-    if(!firstO)s.docChanges().forEach(ch=>{if(ch.type==="modified"){const o=ch.doc.data(),x=STAT[o.status];if(x)toast(`${L("طلبك","Order")} #${ch.doc.id.slice(-6)}: ${L(x[0],x[1])}`,o.status==="completed"?"ok":o.status==="rejected"?"bad":"")}});
+    if(!firstO)s.docChanges().forEach(ch=>{if(ch.type==="modified"){const o=ch.doc.data(),x=STAT[o.status];if(x)localNotify(o.status==="completed"?"✅ تم اكمال طلبك":"طلبك #"+ch.doc.id.slice(-6),o.status==="completed"?(o.serviceName||""):L(x[0],x[1]));if(x)toast(`${L("طلبك","Order")} #${ch.doc.id.slice(-6)}: ${L(x[0],x[1])}`,o.status==="completed"?"ok":o.status==="rejected"?"bad":"")}});
     firstO=false;S.orders=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||9e9)-(a.createdAt?.seconds||9e9));refresh()},permErr));
 }
 function listenAdmin(){
@@ -637,6 +641,7 @@ SC.settings=()=>{const th=[["dark",L("أسود","Black")],["light",L("أبيض",
   <div class="list" style="margin-top:14px">${isStaff()?`<button class="btn" data-act="go" data-n="admin">${ico("shield")} ${isOwner()?L("لوحة المطور","Developer panel"):L("لوحة المساعد","Assistant panel")}</button>`:""}
   ${S.user&&!isOwner()&&(S.user.email||"").toLowerCase()===OWNER?`<div class="notice">${L("فعّل بريدك الإلكتروني ثم اضغط الزر لتفعيل صلاحية المطور.","Verify your email, then press the button to unlock developer access.")}<button class="btn sm" style="margin-top:6px" data-act="verifycheck">${L("تحقق من التفعيل","Check verification")}</button></div>`:""}
   <button class="btn sec" data-act="go" data-n="profile">${ico("user")} ${L("ملفي الشخصي والدعوات","Profile and invites")}</button>
+  ${"Notification" in window&&Notification.permission!=="granted"?`<button class="btn sec" data-act="notifon">🔔 ${L("تفعيل الإشعارات","Enable notifications")}</button>`:""}
   <button class="btn sec" data-act="report">${supportLabel()}</button>
   <button class="btn sec" data-act="link" data-k="dev">${L("مراسلة المطور","Message the developer")}</button>
   ${apkBtn()}
@@ -695,6 +700,7 @@ A.inbox=()=>{if(!S.refs){loadInbox();return `<div class="empty">…</div>`}
   <div class="sec-t" style="margin-top:16px">${L("البلاغات","Reports")}</div><div class="list">${S.allReports.map(r=>`<div class="card"><button class="row" style="width:100%;text-align:inherit" data-act="openchat" data-id="${r.id}"><span class="grow"><small>@${esc(r.username)} · ${fmtDate(r.lastAt||r.createdAt)}</small><br><b>${esc((r.text||"").slice(0,80))}</b></span>${unreadAdmin(r)?`<span class="pill p-ok">${L("جديد","New")}</span>`:""}</button><button class="btn sm bad" style="margin-top:8px" data-act="repdel" data-id="${r.id}">${L("حذف","Delete")}</button></div>`).join("")||`<div class="muted">${L("لا يوجد","None")}</div>`}</div>`};
 A.settings=()=>{const c=cfg(),lk=c.links,h=c.handles,f=(id,l,v,d)=>`<div class="field"><label>${l}</label><input id="${id}" value="${esc(v)}" ${d?'dir="ltr"':""}></div>`;
   return `<div class="card">${f("s_notice",L("إعلان يظهر في الرئيسية (اتركه فارغاً للإخفاء)","Home announcement (empty = hidden)"),c.notice)}
+  <div class="field"><label>${L("قناة إشعارات المطور (تطبيق ntfy)","Developer alerts channel (ntfy app)")}</label><input id="s_ntfy" dir="ltr" value="${esc(c.ntfy||NTFY)}"></div><button class="btn sec" style="margin-bottom:12px" data-act="ntfytest">🔔 ${L("اختبار الإشعار","Test alert")}</button>
   ${f("s_asia",L("سعر آسيا: دينار لكل 1$","Asiacell: IQD per $1"),c.rates.asia,1)}${f("s_master",L("سعر الماستر: $ لكل 1$","Mastercard: $ per $1"),c.rates.master,1)}${f("s_reward",L("مكافأة الدعوة بالدولار","Referral reward in $"),money(c.referralReward),1)}
   ${f("s_dev",L("رابط حساب المطور","Developer link"),lk.dev,1)}${f("s_devh",L("يوزر المطور","Developer handle"),h.dev,1)}${f("s_bot",L("رابط البوت","Bot link"),lk.bot,1)}${f("s_both",L("يوزر البوت","Bot handle"),h.bot,1)}
   ${f("s_store",L("رابط قناة المتجر","Store channel link"),lk.store,1)}${f("s_ig",L("رابط إنستغرام","Instagram link"),lk.ig,1)}${f("s_igh",L("يوزر إنستغرام","Instagram handle"),h.ig,1)}${f("s_tt",L("رابط تيك توك","TikTok link"),lk.tt,1)}${f("s_tth",L("يوزر تيك توك","TikTok handle"),h.tt,1)}</div>
@@ -766,9 +772,11 @@ const ACT={
   newrep:()=>modal(`<h3>${L("رسالة جديدة للمطور","New message to the developer")}</h3><div class="field"><textarea id="f_rep" maxlength="800" placeholder="${L("اشرح المشكلة...","Describe the problem...")}"></textarea></div><button class="btn" data-act="sendrep">${L("إرسال","Send")}</button>`),
   sendrep:async()=>{const t=val("f_rep");if(!t)return;try{const ref=F.doc(F.collection(db,"reports")),b=F.writeBatch(db);
     b.set(ref,{uid:S.user.uid,username:S.profile.username,text:t,createdAt:F.serverTimestamp(),lastAt:F.serverTimestamp(),lastFrom:"user"});
-    b.set(F.doc(F.collection(db,"reports",ref.id,"msgs")),{from:"user",text:t,createdAt:F.serverTimestamp()});await b.commit();closeModal();go("chat",{id:ref.id})}catch(e){toast(errMsg(e),"bad")}},
+    b.set(F.doc(F.collection(db,"reports",ref.id,"msgs")),{from:"user",text:t,createdAt:F.serverTimestamp()});await b.commit();pushDev("📩 بلاغ جديد","@"+S.profile.username+": "+t.slice(0,120),"envelope");closeModal();go("chat",{id:ref.id})}catch(e){toast(errMsg(e),"bad")}},
   sendmsg:async d=>{const text=val("f_msg");if(!text)return;const t=allThreads().find(x=>x.id===d.id);if(!t)return;const from=isOwner()&&t.uid!==S.user.uid?"admin":"user";
-    try{const b=F.writeBatch(db);b.set(F.doc(F.collection(db,"reports",d.id,"msgs")),{from,text,createdAt:F.serverTimestamp()});b.update(F.doc(db,"reports",d.id),{lastAt:F.serverTimestamp(),lastFrom:from});await b.commit();S.draft="";const i=$("#f_msg");if(i)i.value=""}catch(e){toast(errMsg(e),"bad")}},
+    try{const b=F.writeBatch(db);b.set(F.doc(F.collection(db,"reports",d.id,"msgs")),{from,text,createdAt:F.serverTimestamp()});b.update(F.doc(db,"reports",d.id),{lastAt:F.serverTimestamp(),lastFrom:from});await b.commit();if(from==="user")pushDev("💬 رسالة جديدة","@"+(S.profile?.username||"")+": "+text.slice(0,120),"speech_balloon");S.draft="";const i=$("#f_msg");if(i)i.value=""}catch(e){toast(errMsg(e),"bad")}},
+  ntfytest:async()=>{try{await fetch("https://ntfy.sh",{method:"POST",body:JSON.stringify({topic:(val("s_ntfy")||NTFY).trim(),title:"✅ اختبار",message:"إذا وصلك هذا الإشعار فكل شي شغال",priority:4,tags:["white_check_mark"]})});toast(L("تم الإرسال، شوف هاتفك","Sent, check your phone"),"ok")}catch(e){toast(L("فشل الإرسال","Failed"),"bad")}},
+  notifon:async()=>{try{if(!("Notification" in window))return toast(L("جهازك لا يدعم الإشعارات","Not supported"),"bad");const r=await Notification.requestPermission();toast(r==="granted"?L("تم تفعيل الإشعارات 🔔","Notifications on 🔔"):L("لم يتم التفعيل","Not enabled"),r==="granted"?"ok":"bad");refresh()}catch(e){toast(errMsg(e),"bad")}},
   photo:()=>$("#f_photo")?.click(),
   photodel:async()=>{try{const b=F.writeBatch(db);b.update(F.doc(db,"users",S.user.uid),{photo:F.deleteField()});b.update(F.doc(db,"publicProfiles",S.user.uid),{photo:F.deleteField()});await b.commit();toast(L("تم حذف الصورة","Photo removed"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   tileadd:async()=>{const ar=val("nt_ar"),en=val("nt_en"),e=val("nt_e")||"⭐",c=$("#nt_c").value,k=val("nt_k"),u=val("nt_u");
@@ -829,6 +837,7 @@ const ACT={
     try{const b=F.writeBatch(db);
       b.set(F.doc(db,"orders",oid),{uid:S.user.uid,username:S.profile.username,serviceId:s.id,serviceName:svcName(s),group:s.group||"",price,...(qty!==null?{qty}:{}),input:inp,status:"pending",createdAt:F.serverTimestamp()});
       b.update(F.doc(db,"users",S.user.uid),{balance:S.profile.balance-price,lastOrderId:oid});await b.commit();
+      pushDev("🛒 طلب جديد","@"+S.profile.username+" — "+svcName(s)+" — $"+money(price),"shopping_cart");
       R=[{n:"orders"}];render();
       modal(`<h3>✅ ${L("تم إنشاء الطلب","Order created")}</h3><p>${L("رقم الطلب","Order no.")}: <b dir="ltr">#${oid}</b></p><p class="muted" style="margin:8px 0 14px">${L("مدة الانتظار التقديرية من 4 إلى 8 ساعات، وسيصلك إشعار عند الانتهاء.","Estimated wait is 4 to 8 hours. You will be notified when it is done.")}</p><button class="btn" data-act="close">${L("حسناً","OK")}</button>`);
     }catch(e){el.disabled=false;toast(errMsg(e),"bad")}},
@@ -872,13 +881,13 @@ const ACT={
     b.set(F.doc(F.collection(db,"transactions")),{uid:r.inviterUid,username:r.inviterUsername,amount:amt,note:"مكافأة دعوة @"+r.username,by:S.user.uid,createdAt:F.serverTimestamp()});await b.commit();r.status="approved";refresh();toast(L("تم الاعتماد","Approved"),"ok")}catch(e){toast(errMsg(e),"bad")}},
   flame:async()=>{if(myFlame()){toast(L("مرة وحدة باليوم فقط 🌹","Only once a day 🌹"));return}
     const day=dayKey();S.fx={k:"grow",t:Date.now()};
-    try{await F.setDoc(F.doc(db,"flames",S.user.uid+"_"+day),{uid:S.user.uid,username:S.profile?.username||"",day,status:"pending",createdAt:F.serverTimestamp()});toast(L("وصلت رسالتك للمطور 🌹","Sent to the developer 🌹"),"ok")}catch(e){S.fx=null;toast(errMsg(e),"bad")}},
+    try{await F.setDoc(F.doc(db,"flames",S.user.uid+"_"+day),{uid:S.user.uid,username:S.profile?.username||"",day,status:"pending",createdAt:F.serverTimestamp()});pushDev("🌹 اشعال","@"+(S.profile?.username||"")+" داس على الكلام وينتظر الاشعال","rose");toast(L("وصلت رسالتك للمطور 🌹","Sent to the developer 🌹"),"ok")}catch(e){S.fx=null;toast(errMsg(e),"bad")}},
   flamelit:async d=>{try{await F.updateDoc(F.doc(db,"flames",d.id),{status:"lit",litAt:F.serverTimestamp()});toast("🔥","ok")}catch(e){toast(errMsg(e),"bad")}},
   repdel:async d=>{if(!(await ask(L("حذف هذه المحادثة؟","Delete this conversation?"))))return;
     try{const m=await F.getDocs(F.collection(db,"reports",d.id,"msgs")),b=F.writeBatch(db);m.docs.forEach(x=>b.delete(F.doc(db,"reports",d.id,"msgs",x.id)));b.delete(F.doc(db,"reports",d.id));await b.commit()}catch(e){toast(errMsg(e),"bad")}},
   savecfg:async()=>{const tiles={};allTiles().forEach((t,i)=>{tiles[t.id]={arN:val("t_ar_"+t.id),enN:val("t_en_"+t.id),hidden:$("#t_h_"+t.id).checked,order:parseInt(val("t_o_"+t.id))||i}});
     const c=cfg(),data={notice:val("s_notice"),rates:{asia:parseFloat(val("s_asia"))||1600,master:parseFloat(val("s_master"))||1},referralReward:toCents(val("s_reward")),
-      links:{...c.links,dev:val("s_dev"),bot:val("s_bot"),store:val("s_store"),ig:val("s_ig"),tt:val("s_tt")},handles:{dev:val("s_devh"),bot:val("s_both"),ig:val("s_igh"),tt:val("s_tth")},tiles};
+      ntfy:val("s_ntfy").trim()||NTFY,links:{...c.links,dev:val("s_dev"),bot:val("s_bot"),store:val("s_store"),ig:val("s_ig"),tt:val("s_tt")},handles:{dev:val("s_devh"),bot:val("s_both"),ig:val("s_igh"),tt:val("s_tth")},tiles};
     try{await F.setDoc(F.doc(db,"config","app"),data,{merge:true});toast(L("تم حفظ الإعدادات","Settings saved"),"ok")}catch(e){toast(errMsg(e),"bad")}}
 };
 function readSvc(){const g=id=>$("#"+id);const sec=g("v_sec")?.value||"rashq";return{id:g("v_id")?.value||"",section:sec,group:(g("v_group")?.value||"").trim(),type:(g("v_type")?.value||"").trim(),name:val("v_name"),name_en:val("v_name_en"),price:toCents(val("v_price")),desc:val("v_desc"),guarantee:val("v_gar"),duration:val("v_dur"),order:parseInt(val("v_ord"))||0,active:g("v_act")?.checked??true,needInput:g("v_inp")?.checked??true,mode:g("v_mode")?.value||"fixed",unit:parseInt(val("v_unit"))||1000,min:parseInt(val("v_min"))||1,max:parseInt(val("v_max"))||10000}}
